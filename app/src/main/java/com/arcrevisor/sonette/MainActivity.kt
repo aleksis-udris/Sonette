@@ -6,14 +6,30 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalGridApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -21,123 +37,215 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.arcrevisor.sonette.ui.screens.AccountScreen
+import com.arcrevisor.sonette.ui.screens.HomeScreen
+import com.arcrevisor.sonette.ui.screens.LibraryScreen
+import com.arcrevisor.sonette.ui.screens.ListeningHistoryScreen
+import com.arcrevisor.sonette.ui.screens.SearchScreen
+import com.arcrevisor.sonette.ui.screens.SettingsScreen
+import com.arcrevisor.sonette.ui.theme.AppTypography
+import com.arcrevisor.sonette.ui.theme.CascadiaMonoFontFamily
 import com.arcrevisor.sonette.ui.theme.SonetteTheme
 import com.materialkolor.PaletteStyle
 
+object Screen {
+    const val Home = "home"
+    const val Search = "search"
+    const val Library = "library"
+    const val Settings = "settings"
+    const val Account = "account"
+    const val ListeningHistory = "listening_history"
+}
+
+var chosenImage by mutableIntStateOf(R.drawable.sctw)
+
+@OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             SonetteTheme(
-                image = ImageBitmap.imageResource(id = R.drawable.fir),
+                image = ImageBitmap.imageResource(id = chosenImage),
                 content = {
-                    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                        Greeting(
-                            name = "Android",
-                            modifier = Modifier.padding(innerPadding)
-                        )
-                    }
+                    RootNavigation(modifier = Modifier.fillMaxSize())
                 },
-                overrideDarkTheme = true
+                overrideDarkTheme = true,
+                style = PaletteStyle.Fidelity,
+                typo = AppTypography
             )
         }
     }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
+fun RootNavigation(modifier: Modifier) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "main_content",
+        modifier = modifier.background(MaterialTheme.colorScheme.background)
+    ) {
+        composable("main_content") {
+            MainScaffold(
+                modifier = Modifier,
+                rootNavController = navController
+            )
+        }
+
+        composable(Screen.Settings) {
+            SettingsScreen(Modifier, onBack = { navController.popBackStack() })
+        }
+        composable(Screen.Account) {
+            AccountScreen(Modifier, onBack = { navController.popBackStack() })
+        }
+        composable(Screen.ListeningHistory) {
+            ListeningHistoryScreen(Modifier, onBack = { navController.popBackStack() })
+        }
+    }
+}
+@OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun MainScaffold(
+    modifier: Modifier,
+    rootNavController: NavController
+) {
+    // Inner destination controller tracking home, search, and library states independently
+    val localTabController = rememberNavController()
+    val navBackStackEntry by localTabController.currentBackStackEntryAsState()
+    val currentTabRoute = navBackStackEntry?.destination?.route ?: Screen.Home
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Sonette") }
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable{
+                            if (currentTabRoute != Screen.Home) {
+                                localTabController.navigate(Screen.Home) {
+                                    // Pops back to the initial dashboard state to avoid messy backstack piling
+                                    popUpTo(Screen.Home) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        }
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.sonette_icon),
+                            contentDescription = "App Logo",
+                            modifier = Modifier.size(32.dp).offset(y = (-1).dp)
+                        )
+
+                        Spacer(modifier = Modifier.width(2.dp))
+
+                        Text(
+                             text = "Sonette",
+                             fontFamily = CascadiaMonoFontFamily,
+                             fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        rootNavController.navigate(Screen.ListeningHistory)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Circle,
+                            contentDescription = "Listening History",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    IconButton(onClick = {
+                        rootNavController.navigate(Screen.Account)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Outlined.AccountCircle,
+                            contentDescription = "Account",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = {
+                        rootNavController.navigate(Screen.Settings)
+                    }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                },
+                modifier = Modifier.height(64.dp)
             )
         },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = true,
-                    onClick = { /* Handle click */ },
-                    label = { Text("Home") },
-                    icon = { /* Add Icon here */ }
+            NavigationBar(modifier = Modifier.height(96.dp)) {
+                val tabs = listOf(
+                    Triple(Screen.Home, Icons.Filled.Home, Icons.Outlined.Home),
+                    Triple(Screen.Search, Icons.Filled.Search, Icons.Outlined.Search),
+                    Triple(Screen.Library, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
                 )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { /* Handle click */ },
-                    label = { Text("Settings") },
-                    icon = { /* Add Icon here */ }
-                )
+
+                tabs.forEach { (route, filledIcon, outlinedIcon) ->
+                    val isSelected = currentTabRoute == route
+                    NavigationBarItem(
+                        selected = isSelected,
+                        onClick = {
+                            if (currentTabRoute != route) {
+                                localTabController.navigate(route) {
+                                    // Pops back to the initial dashboard state to avoid messy backstack piling
+                                    popUpTo(Screen.Home) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                        label = null,
+                        alwaysShowLabel = false,
+                        icon = {
+                            Icon(
+                                imageVector = if (isSelected) filledIcon else outlinedIcon,
+                                contentDescription = "$route Icon",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    )
+                }
             }
         }
     ) {
         innerPadding ->
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(innerPadding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Hello $name!",
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .padding(10.dp, 5.dp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Image(painter = painterResource(R.drawable.fir),
-                    contentDescription = "fir image",
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .padding(10.dp, 5.dp))
-
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.primary)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondary)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.tertiary)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                )
-            }
+        NavHost(
+            navController = localTabController,
+            startDestination = Screen.Home,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(Screen.Home) { HomeScreen(modifier = Modifier) }
+            composable(Screen.Search) { SearchScreen(modifier = Modifier) }
+            composable(Screen.Library) { LibraryScreen(modifier = Modifier) }
+        }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SonetteTheme (
-        image = ImageBitmap.imageResource(id = R.drawable.fir),
-        content = { Greeting("Android") },
-        style = PaletteStyle.Expressive,
-        overrideDarkTheme = true
-    )
 }

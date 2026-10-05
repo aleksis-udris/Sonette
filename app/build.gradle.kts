@@ -42,15 +42,24 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.navigation.compose)
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.material3:material3:1.5.0-alpha29")
+    //noinspection UseTomlInstead
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.compose.ui.text.google.fonts)
+    implementation(libs.androidx.compose.material.icons.extended)
     //noinspection NewerVersionAvailable,UseTomlInstead
     implementation("com.materialkolor:material-kolor:2.0.2")
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.12.1")
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.ui.graphics)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
