@@ -52,23 +52,33 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.arcrevisor.sonette.ui.screens.AccountScreen
-import com.arcrevisor.sonette.ui.screens.HomeScreen
-import com.arcrevisor.sonette.ui.screens.LibraryScreen
-import com.arcrevisor.sonette.ui.screens.ListeningHistoryScreen
-import com.arcrevisor.sonette.ui.screens.SearchScreen
-import com.arcrevisor.sonette.ui.screens.SettingsScreen
+import com.arcrevisor.sonette.ui.screens.scaffolds.AccountScreen
+import com.arcrevisor.sonette.ui.screens.screens.HomeScreen
+import com.arcrevisor.sonette.ui.screens.screens.LibraryScreen
+import com.arcrevisor.sonette.ui.screens.scaffolds.ListeningHistoryScreen
+import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
+import com.arcrevisor.sonette.ui.screens.scaffolds.SettingsScreen
 import com.arcrevisor.sonette.ui.theme.AppTypography
 import com.arcrevisor.sonette.ui.theme.CascadiaMonoFontFamily
 import com.arcrevisor.sonette.ui.theme.SonetteTheme
 import com.materialkolor.PaletteStyle
 
 object Screen {
+    // Main Scaffold Subscreens
     const val Home = "home"
     const val Search = "search"
     const val Library = "library"
+
+    // Seperate Scaffolds & Their Screens
     const val Settings = "settings"
+    // Settings Subscreens
+    const val Appearance = "appearance"
+    const val Playback = "playback"
+    const val LyricBehaviour = "lyric_behaviour"
+    const val Network = "network"
+
     const val Account = "account"
+
     const val ListeningHistory = "listening_history"
 }
 
