@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,15 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.arcrevisor.sonette.R
 import com.arcrevisor.sonette.chosenImage
 import com.arcrevisor.sonette.ui.components.GridImageItem
 import com.arcrevisor.sonette.ui.components.GridImageItemWithText
-import com.arcrevisor.sonette.ui.components.SquareGridImageItem
 import com.arcrevisor.sonette.ui.components.ListItem
+import com.arcrevisor.sonette.ui.components.SquareGridImageItem
 
 data class ReleaseItem(
     val id: Int,
@@ -158,8 +157,7 @@ fun HomeScreen(modifier: Modifier) {
                 ReleaseItem(11, R.drawable.hyperyouth, "THE PARTY SONG", "Joey Valance & Brae"),
             )
         }
-        val configuration = LocalConfiguration.current
-        val columnWidth = configuration.screenWidthDp.dp - 32.dp
+        val columnWidth = LocalWindowInfo.current.containerDpSize.width - 32.dp
         val chuckedSongs = remember { songitems.chunked(4) }
 
         val songRowState = rememberLazyListState()
