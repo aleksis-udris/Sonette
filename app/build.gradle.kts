@@ -5,18 +5,21 @@ plugins {
 
 android {
     namespace = "com.arcrevisor.sonette"
+
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
         }
     }
 
+
+
     defaultConfig {
         applicationId = "com.arcrevisor.sonette"
         minSdk = 30
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.0.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -39,6 +42,21 @@ android {
         compose = true
     }
 }
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val appName = "Sonette"
+            // Grabs the custom variant name (e.g., debug, release)
+            val variantName = variant.name
+            // Safely fetches the versionName fallback to "1.0" if unassigned
+            val version = output.versionName.getOrElse("1.0")
+
+            output.outputFileName.set("${appName}_v${version}_${variantName}.apk")
+        }
+    }
+}
+
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
