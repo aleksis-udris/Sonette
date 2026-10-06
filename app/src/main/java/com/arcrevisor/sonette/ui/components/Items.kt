@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,31 +32,75 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GridImageItem(
     modifier: Modifier,
     imageId: Int,
-    name: String,
-    artistName: String,
-    onClick: () -> Unit
+    title: String,
+    onClick: () -> Unit,
+    shape: Shape,
+) {
+    Column (
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp)
+            .width(100.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(imageId)
+                .size(width = 250, height =250)
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(shape  = shape)
+        )
+
+        Text(
+            text = title,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(horizontal = 4.dp, vertical = 16.dp)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GridImageItemWithText(
+    modifier: Modifier,
+    imageId: Int,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    shape: Shape = RoundedCornerShape(8.dp)
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape  = shape)
             .clickable { onClick() }
     ) {
         // Image Item
@@ -108,7 +153,7 @@ fun GridImageItem(
         )
 
         Text(
-            text = name,
+            text = title,
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Bold,
@@ -121,7 +166,7 @@ fun GridImageItem(
         )
 
         Text(
-            text = artistName,
+            text = subtitle,
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 10.sp,
@@ -137,7 +182,7 @@ fun GridImageItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GridImageItem(
+fun SquareGridImageItem(
     modifier: Modifier,
     imageId: Int,
     name: String,
@@ -247,8 +292,8 @@ fun GridImageItem(
 fun ListItem(
     modifier: Modifier,
     imageId: Int,
-    name: String,
-    artistName: String,
+    title: String,
+    subtitle: String,
     onClick: () -> Unit
 ) {
     Box(
@@ -278,7 +323,7 @@ fun ListItem(
 
             Column {
                 Text(
-                    text = name,
+                    text = title,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMediumEmphasized,
                     fontWeight = FontWeight.Bold,
@@ -289,7 +334,7 @@ fun ListItem(
                 )
 
                 Text(
-                    text = artistName,
+                    text = subtitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
