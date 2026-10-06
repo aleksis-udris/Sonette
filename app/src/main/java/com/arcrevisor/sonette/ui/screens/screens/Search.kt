@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.screens
+package com.arcrevisor.sonette.ui.screens.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
