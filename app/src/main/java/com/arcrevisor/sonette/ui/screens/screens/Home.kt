@@ -20,13 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.arcrevisor.sonette.R
 import com.arcrevisor.sonette.chosenImage
+import com.arcrevisor.sonette.models.PlayerViewModel
 import com.arcrevisor.sonette.ui.components.GridImageItemWithText
 import com.arcrevisor.sonette.ui.components.HorizontalCookieScrollableList
 import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
 import com.arcrevisor.sonette.ui.components.MaterialCarouselList
-import kotlin.collections.listOf
+import com.arcrevisor.sonette.ui.components.MiniPlayerSpacer
 
 data class ReleaseItem(
     val id: Int,
@@ -47,7 +49,10 @@ data class ArtistItem(
     ExperimentalMaterial3ExpressiveApi::class
 )
 @Composable
-fun HomeScreen(modifier: Modifier) {
+fun HomeScreen(
+    modifier: Modifier,
+    playerViewModel: PlayerViewModel
+    ) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -119,7 +124,7 @@ fun HomeScreen(modifier: Modifier) {
                 ReleaseItem(3, R.drawable.locket, "complexity", "Madison Beer"),
                 ReleaseItem(4, R.drawable.you_seem, "stupid song", "Olivia Rodrigo"),
                 ReleaseItem(5, R.drawable.sctw, "Greenlight", "Tate McRae"),
-                ReleaseItem(6, R.drawable.hyperyouth, "SEE U DANCE", "Joey Valance & Brae, Rebecca Black"),
+                ReleaseItem(6, R.drawable.hyperyouth, "SEE U DANCE", "Joey Valance & Brae, Rebecca Black", { playerViewModel.playAudio("asset:///track/see_u_dance.flac".toUri())}),
                 ReleaseItem(7, R.drawable.antidote, "Eras Of Us", "FLETCHER"),
                 ReleaseItem(8, R.drawable.locket, "for the night", "Madison Beer"),
                 ReleaseItem(9, R.drawable.you_seem, "less", "Olivia Rodrigo"),
@@ -173,5 +178,7 @@ fun HomeScreen(modifier: Modifier) {
         )
 
         HorizontalCookieScrollableList(items = artists)
+
+        MiniPlayerSpacer(playerViewModel)
     }
 }

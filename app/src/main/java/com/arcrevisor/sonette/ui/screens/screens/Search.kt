@@ -15,12 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import com.arcrevisor.sonette.models.PlayerViewModel
+import com.arcrevisor.sonette.ui.components.MiniPlayerSpacer
 import com.arcrevisor.sonette.ui.components.SearchField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    modifier: Modifier
+    modifier: Modifier,
+    playerViewModel: PlayerViewModel
 ) {
     Column(modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
@@ -38,5 +41,7 @@ fun SearchScreen(
             focusRequester = focusRequester,
             modifier = modifier.padding(horizontal = 16.dp),
         )
+
+        MiniPlayerSpacer(playerViewModel)
     }
 }

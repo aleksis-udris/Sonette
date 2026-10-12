@@ -10,11 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.arcrevisor.sonette.models.PlayerViewModel
+import com.arcrevisor.sonette.ui.components.MiniPlayerSpacer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
-    modifier: Modifier
+    modifier: Modifier,
+    playerViewModel: PlayerViewModel
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -26,5 +29,7 @@ fun LibraryScreen(
             style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
             modifier = Modifier.padding(16.dp)
         )
+
+        MiniPlayerSpacer(playerViewModel)
     }
 }
