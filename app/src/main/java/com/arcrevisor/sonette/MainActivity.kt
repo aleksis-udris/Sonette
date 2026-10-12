@@ -7,10 +7,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -42,26 +45,31 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.arcrevisor.sonette.models.PlayerViewModel
+import com.arcrevisor.sonette.ui.components.MiniPlayer
 import com.arcrevisor.sonette.ui.screens.scaffolds.AccountScreen
+import com.arcrevisor.sonette.ui.screens.scaffolds.ListeningHistoryScreen
+import com.arcrevisor.sonette.ui.screens.scaffolds.SettingsScreen
 import com.arcrevisor.sonette.ui.screens.screens.HomeScreen
 import com.arcrevisor.sonette.ui.screens.screens.LibraryScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.ListeningHistoryScreen
 import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.SettingsScreen
 import com.arcrevisor.sonette.ui.theme.AppTypography
 import com.arcrevisor.sonette.ui.theme.CascadiaMonoFontFamily
 import com.arcrevisor.sonette.ui.theme.SonetteTheme
 import com.materialkolor.PaletteStyle
+import dagger.hilt.android.AndroidEntryPoint
 
 object Screen {
     // Main Scaffold Subscreens
@@ -85,6 +93,7 @@ object Screen {
 var chosenImage by mutableIntStateOf(R.drawable.sctw)
 
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -107,6 +116,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun RootNavigation(modifier: Modifier) {
     val navController = rememberNavController()
+    val playerViewModel: PlayerViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
@@ -116,7 +126,8 @@ fun RootNavigation(modifier: Modifier) {
         composable("main_content") {
             MainScaffold(
                 modifier = Modifier,
-                rootNavController = navController
+                rootNavController = navController,
+                playerViewModel = playerViewModel
             )
         }
 
@@ -135,7 +146,8 @@ fun RootNavigation(modifier: Modifier) {
 @Composable
 fun MainScaffold(
     modifier: Modifier,
-    rootNavController: NavController
+    rootNavController: NavController,
+    playerViewModel: PlayerViewModel
 ) {
     // Inner destination controller tracking home, search, and library states independently
     val localTabController = rememberNavController()
@@ -212,50 +224,68 @@ fun MainScaffold(
             )
         },
         bottomBar = {
-            NavigationBar(modifier = Modifier.height(96.dp)) {
-                val tabs = listOf(
-                    Triple(Screen.Home, Icons.Filled.Home, Icons.Outlined.Home),
-                    Triple(Screen.Search, Icons.Filled.Search, Icons.Outlined.Search),
-                    Triple(Screen.Library, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
+            Column(
+                modifier = modifier.background(Color.Transparent).fillMaxWidth()
+            ) {
+                MiniPlayer(
+                    modifier = modifier
+                        .padding(bottom = 16.dp, start = 16.dp, end = 16.dp) ,
+                    viewModel = playerViewModel,
+                    onMiniPlayerClick = { /* Implement */ },
+                    imageId = R.drawable.hyperyouth
                 )
-
-                tabs.forEach { (route, filledIcon, outlinedIcon) ->
-                    val isSelected = currentTabRoute == route
-                    NavigationBarItem(
-                        selected = isSelected,
-                        onClick = {
-                            if (currentTabRoute != route) {
-                                localTabController.navigate(route) {
-                                    // Pops back to the initial dashboard state to avoid messy backstack piling
-                                    popUpTo(Screen.Home) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        label = null,
-                        alwaysShowLabel = false,
-                        icon = {
-                            Icon(
-                                imageVector = if (isSelected) filledIcon else outlinedIcon,
-                                contentDescription = "$route Icon",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                NavigationBar(
+                    modifier = Modifier.height(96.dp)
+                ) {
+                    val tabs = listOf(
+                        Triple(Screen.Home, Icons.Filled.Home, Icons.Outlined.Home),
+                        Triple(Screen.Search, Icons.Filled.Search, Icons.Outlined.Search),
+                        Triple(Screen.Library, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
                     )
+
+                    tabs.forEach { (route, filledIcon, outlinedIcon) ->
+                        val isSelected = currentTabRoute == route
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = {
+                                if (currentTabRoute != route) {
+                                    localTabController.navigate(route) {
+                                        // Pops back to the initial dashboard state to avoid messy backstack piling
+                                        popUpTo(Screen.Home) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            label = null,
+                            alwaysShowLabel = false,
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) filledIcon else outlinedIcon,
+                                    contentDescription = "$route Icon",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }
     ) {
         innerPadding ->
-        NavHost(
-            navController = localTabController,
-            startDestination = Screen.Home,
-            modifier = Modifier.padding(innerPadding)
+        Box(
+            modifier = Modifier.fillMaxSize()
         ) {
-            composable(Screen.Home) { HomeScreen(modifier = Modifier) }
-            composable(Screen.Search) { SearchScreen(modifier = Modifier) }
-            composable(Screen.Library) { LibraryScreen(modifier = Modifier) }
+
+            NavHost(
+                navController = localTabController,
+                startDestination = Screen.Home,
+                modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = 96.dp)
+            ) {
+                composable(Screen.Home) { HomeScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.Search) { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.Library) { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+            }
         }
     }
 }
