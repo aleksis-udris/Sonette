@@ -29,6 +29,8 @@ import com.arcrevisor.sonette.ui.components.HorizontalCookieScrollableList
 import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
 import com.arcrevisor.sonette.ui.components.MaterialCarouselList
 import com.arcrevisor.sonette.ui.components.MiniPlayerSpacer
+import kotlinx.coroutines.coroutineScope
+import kotlin.coroutines.coroutineContext
 
 data class ReleaseItem(
     val id: Int,
@@ -124,7 +126,10 @@ fun HomeScreen(
                 ReleaseItem(3, R.drawable.locket, "complexity", "Madison Beer"),
                 ReleaseItem(4, R.drawable.you_seem, "stupid song", "Olivia Rodrigo"),
                 ReleaseItem(5, R.drawable.sctw, "Greenlight", "Tate McRae"),
-                ReleaseItem(6, R.drawable.hyperyouth, "SEE U DANCE", "Joey Valance & Brae, Rebecca Black", { playerViewModel.playAudio("asset:///track/see_u_dance.flac".toUri())}),
+                ReleaseItem(6, R.drawable.hyperyouth, "SEE U DANCE", "Joey Valance & Brae, Rebecca Black", {
+                    playerViewModel.saveSongData(artists = listOf("Joey Valance & Brae", "Rebecca Black"), title = "SEE U DANCE", coverId = R.drawable.hyperyouth)
+                    playerViewModel.playAudio("asset:///track/see_u_dance.flac".toUri())
+                }),
                 ReleaseItem(7, R.drawable.antidote, "Eras Of Us", "FLETCHER"),
                 ReleaseItem(8, R.drawable.locket, "for the night", "Madison Beer"),
                 ReleaseItem(9, R.drawable.you_seem, "less", "Olivia Rodrigo"),

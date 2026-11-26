@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.arcrevisor.sonette.R
 import com.arcrevisor.sonette.models.PlayerViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -26,13 +27,14 @@ fun MiniPlayer(
     viewModel: PlayerViewModel,
     onMiniPlayerClick: () -> Unit,
     modifier: Modifier = Modifier,
-    imageId: Int
 ) {
-    val currentTrack by viewModel.currentTrackTitle.collectAsState()
+    val currentTrackTitle by viewModel.currentTrackTitle.collectAsState()
+    val currentTrackArtists by viewModel.currentTrackArtists.collectAsState()
+    val currentTrackCover by viewModel.currentTrackCover.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
 
-    // Only display the miniplayer if a track is actually loaded/playing
-    if (currentTrack != null) {
+    // Only display the miniplayer if a track is actually loaded
+    if (currentTrackTitle != null) {
         Surface(
             modifier = modifier
                 .fillMaxWidth()
@@ -52,8 +54,8 @@ fun MiniPlayer(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(imageId)
-                        .size(width = 300, height =300)
+                        .data(currentTrackCover ?: R.drawable.no_cover_dark)
+                        .size(width = 300, height = 300)
                         .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -65,16 +67,17 @@ fun MiniPlayer(
                 // Track Info
                 Column(modifier = Modifier.padding(horizontal = 8.dp).weight(1f)) {
                     Text(
-                        text = currentTrack ?: "Unknown Track",
+                        text = currentTrackTitle ?: "Unknown",
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                     Text(
-                        text = "Unknown",
+                        text = currentTrackArtists ?: "Unknown",
                         color = MaterialTheme.colorScheme.onPrimaryFixedVariant,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1
                     )
                 }
 

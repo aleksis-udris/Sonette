@@ -1,9 +1,14 @@
 package com.arcrevisor.sonette
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -99,6 +104,13 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+        }
+
         setContent {
             SonetteTheme(
                 image = ImageBitmap.imageResource(id = chosenImage),
@@ -232,7 +244,6 @@ fun MainScaffold(
                         .padding(bottom = 16.dp, start = 16.dp, end = 16.dp) ,
                     viewModel = playerViewModel,
                     onMiniPlayerClick = { /* Implement */ },
-                    imageId = R.drawable.hyperyouth
                 )
                 NavigationBar(
                     modifier = Modifier.height(96.dp)
@@ -250,7 +261,6 @@ fun MainScaffold(
                             onClick = {
                                 if (currentTabRoute != route) {
                                     localTabController.navigate(route) {
-                                        // Pops back to the initial dashboard state to avoid messy backstack piling
                                         popUpTo(Screen.Home) { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true

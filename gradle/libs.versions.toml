@@ -13,6 +13,7 @@ media3Exoplayer = "1.11.1"
 media3ExoplayerDash = "1.11.1"
 media3Ui = "1.11.1"
 navigationCompose = "2.10.2"
+retrofit = "3.0.0"
 uiTextGoogleFonts = "1.12.1"
 uiGraphics = "1.12.1"
 coil = "3.6.3"
@@ -22,6 +23,7 @@ hiltNavigationCompose = "1.4.0"
 startupRuntime = "1.2.0"
 media3Inspector = "1.11.1"
 media3Session = "1.11.1"
+datastorePreferences = "1.2.1"
 
 [libraries]
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
@@ -54,6 +56,8 @@ coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp"
 androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime", version.ref = "startupRuntime" }
 androidx-media3-inspector = { group = "androidx.media3", name = "media3-inspector", version.ref = "media3Inspector" }
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3Session" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 
 [plugins]
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

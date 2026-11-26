@@ -9,8 +9,7 @@ import javax.inject.Inject
 class SonetteApp
     : Application(){
 
-    @Inject
-    lateinit var exoPlayer: ExoPlayer
+
 
     override fun onCreate() {
         super.onCreate()
