@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -66,11 +67,12 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.media3.inspector)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.navigation.compose)
     //noinspection UseTomlInstead
-    implementation("androidx.compose.material3:material3:1.5.0-beta01")
+    implementation("androidx.compose.material3:material3:1.5.0")
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -84,6 +86,10 @@ dependencies {
 
     //Retrofit dependencies
     implementation(libs.retrofit)
+
+    //Json dependencies
+    implementation(libs.kotlinx.serialization.json)   // provides Json
+    implementation(libs.converter.kotlinx.serialization)
 
     //noinspection UseTomlInstead
     implementation("androidx.graphics:graphics-shapes:1.1.0")
