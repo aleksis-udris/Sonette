@@ -11,7 +11,6 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.arcrevisor.sonette.MainActivity
 import com.arcrevisor.sonette.R
-import com.arcrevisor.sonette.data.SongMetadataRepo
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
