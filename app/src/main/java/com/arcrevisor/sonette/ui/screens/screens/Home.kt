@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arcrevisor.sonette.data.SongItem
-import com.arcrevisor.sonette.models.PlayerViewModel
+import com.arcrevisor.sonette.models.HomeViewModel
 import com.arcrevisor.sonette.models.UiState
 import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
 
@@ -34,7 +34,7 @@ import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
 @Composable
 fun HomeScreen(
     modifier: Modifier,
-    playerViewModel: PlayerViewModel
+    homeViewModel: HomeViewModel
     ) {
     val scrollState = rememberScrollState()
 
@@ -76,7 +76,7 @@ fun HomeScreen(
                 .padding(horizontal = 16.dp)
         )
 
-        val songState by playerViewModel.songsState.collectAsStateWithLifecycle()
+        val songState by homeViewModel.songsState.collectAsStateWithLifecycle()
 
         when (val currentState = songState) {
             is UiState.Loading -> {
@@ -91,7 +91,9 @@ fun HomeScreen(
             }
             is UiState.Success<List<SongItem>> -> {
                 // currentState.data is your List<SongItem>
-                HorizontalScrollableGrid(items = currentState.data)
+                HorizontalScrollableGrid(
+                    items = currentState.data,
+                    onItemClick = { songItem -> homeViewModel.playSong(songItem)})
             }
             is UiState.Error -> {
                 Column(
@@ -101,7 +103,7 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(text = currentState.message)
-                    Button(onClick = { playerViewModel.loadSongs() }) {
+                    Button(onClick = { homeViewModel.loadSongs() }) {
                         Text("Retry")
                     }
                 }
