@@ -3,6 +3,7 @@ package com.arcrevisor.sonette.ui.components
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
+import android.util.Log
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,8 +63,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.arcrevisor.sonette.R
 import com.arcrevisor.sonette.models.PlayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -213,7 +216,7 @@ fun GridImageItemWithText(
 @Composable
 fun SquareGridImageItem(
     modifier: Modifier,
-    imageId: Int,
+    imageId: Any?,
     name: String,
     artistName: String,
     onClick: () -> Unit,
@@ -380,6 +383,84 @@ fun ListItem(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ListItem(
+    modifier: Modifier,
+    imageUri: String?,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(4.dp, 4.dp)
+            .clickable {
+                onClick()
+            }
+    ) {
+        Row {
+            if (imageUri != null) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(imageUri.toUri())
+                        .size(width = 300, height = 300)
+                        .build(),
+                    contentDescription = null,
+                    onError = { state ->
+                        Log.e("CoilDebug", "Failed URL: $imageUri", state.result.throwable)
+                    },
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .aspectRatio(1f)
+                        .clip(MaterialShapes.Cookie12Sided.toShape())
+                )
+            } else {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(R.drawable.no_cover_dark)
+                        .size(width = 300, height = 300)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .aspectRatio(1f)
+                        .clip(MaterialShapes.Cookie12Sided.toShape())
+                )
+            }
+
+            Column {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 6.dp, top = 8.dp, end = 6.dp, bottom = 2.dp)
+                )
+
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 2.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun IconTextItem(
     modifier: Modifier,
@@ -487,9 +568,9 @@ fun SearchField(
 fun MiniPlayerSpacer(
     playerViewModel: PlayerViewModel
 ) {
-    val currentTrack by playerViewModel.currentTrackTitle.collectAsState()
+    val isPlaying by playerViewModel.isPlaying.collectAsState()
 
-    if (currentTrack != null) {
+    if (isPlaying) {
         Spacer(Modifier.height(112.dp))
     }
 }

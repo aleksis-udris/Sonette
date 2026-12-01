@@ -26,18 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
-import com.arcrevisor.sonette.ui.screens.screens.ArtistItem
-import com.arcrevisor.sonette.ui.screens.screens.ReleaseItem
+import com.arcrevisor.sonette.data.ArtistItem
+import com.arcrevisor.sonette.data.ReleaseItem
+import com.arcrevisor.sonette.data.SongItem
 import kotlin.collections.chunked
 import kotlin.collections.forEachIndexed
 import kotlin.collections.lastIndex
 
 @Composable
 fun HorizontalScrollableGrid(
-    items: List<ReleaseItem>
+    items: List<SongItem>
 ) {
     val columnWidth = LocalWindowInfo.current.containerDpSize.width - 32.dp
-    val chunkedItems = remember { items.chunked(4) }
+    val chunkedItems = remember(items) { items.chunked(4) }
 
     val listRowState = rememberLazyListState()
     val listRowSnapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listRowState)
@@ -78,7 +79,7 @@ fun HorizontalScrollableGrid(
                                     bottom = bottomPadding
                                 )
                                 .width(columnWidth),
-                            imageId = item.imageResId,
+                            imageUri = item.imageUri,
                             title = item.title,
                             subtitle = item.subtitle,
                             onClick = item.onClick

@@ -78,21 +78,23 @@ import dagger.hilt.android.AndroidEntryPoint
 
 object Screen {
     // Main Scaffold Subscreens
-    const val Home = "home"
-    const val Search = "search"
-    const val Library = "library"
+    const val HOME = "home"
+    const val SEARCH = "search"
+    const val LIBRARY = "library"
 
     // Seperate Scaffolds & Their Screens
-    const val Settings = "settings"
+    const val SETTINGS = "settings"
     // Settings Subscreens
+    /*
     const val Appearance = "appearance"
     const val Playback = "playback"
     const val LyricBehaviour = "lyric_behaviour"
     const val Network = "network"
+    */
 
-    const val Account = "account"
+    const val ACCOUNT = "account"
 
-    const val ListeningHistory = "listening_history"
+    const val LISTENING_HISTORY = "listening_history"
 }
 
 var chosenImage by mutableIntStateOf(R.drawable.sctw)
@@ -143,13 +145,13 @@ fun RootNavigation(modifier: Modifier) {
             )
         }
 
-        composable(Screen.Settings) {
+        composable(Screen.SETTINGS) {
             SettingsScreen(Modifier, onBack = { navController.popBackStack() })
         }
-        composable(Screen.Account) {
+        composable(Screen.ACCOUNT) {
             AccountScreen(Modifier, onBack = { navController.popBackStack() })
         }
-        composable(Screen.ListeningHistory) {
+        composable(Screen.LISTENING_HISTORY) {
             ListeningHistoryScreen(Modifier, onBack = { navController.popBackStack() })
         }
     }
@@ -164,7 +166,7 @@ fun MainScaffold(
     // Inner destination controller tracking home, search, and library states independently
     val localTabController = rememberNavController()
     val navBackStackEntry by localTabController.currentBackStackEntryAsState()
-    val currentTabRoute = navBackStackEntry?.destination?.route ?: Screen.Home
+    val currentTabRoute = navBackStackEntry?.destination?.route ?: Screen.HOME
 
     Scaffold(
         modifier = modifier
@@ -177,10 +179,10 @@ fun MainScaffold(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.clickable{
-                            if (currentTabRoute != Screen.Home) {
-                                localTabController.navigate(Screen.Home) {
+                            if (currentTabRoute != Screen.HOME) {
+                                localTabController.navigate(Screen.HOME) {
                                     // Pops back to the initial dashboard state to avoid messy backstack piling
-                                    popUpTo(Screen.Home) { saveState = true }
+                                    popUpTo(Screen.HOME) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -204,7 +206,7 @@ fun MainScaffold(
                 },
                 actions = {
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.ListeningHistory)
+                        rootNavController.navigate(Screen.LISTENING_HISTORY)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.Circle,
@@ -214,7 +216,7 @@ fun MainScaffold(
                     }
 
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.Account)
+                        rootNavController.navigate(Screen.ACCOUNT)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.AccountCircle,
@@ -223,7 +225,7 @@ fun MainScaffold(
                         )
                     }
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.Settings)
+                        rootNavController.navigate(Screen.SETTINGS)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
@@ -249,9 +251,9 @@ fun MainScaffold(
                     modifier = Modifier.height(96.dp)
                 ) {
                     val tabs = listOf(
-                        Triple(Screen.Home, Icons.Filled.Home, Icons.Outlined.Home),
-                        Triple(Screen.Search, Icons.Filled.Search, Icons.Outlined.Search),
-                        Triple(Screen.Library, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
+                        Triple(Screen.HOME, Icons.Filled.Home, Icons.Outlined.Home),
+                        Triple(Screen.SEARCH, Icons.Filled.Search, Icons.Outlined.Search),
+                        Triple(Screen.LIBRARY, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
                     )
 
                     tabs.forEach { (route, filledIcon, outlinedIcon) ->
@@ -261,7 +263,7 @@ fun MainScaffold(
                             onClick = {
                                 if (currentTabRoute != route) {
                                     localTabController.navigate(route) {
-                                        popUpTo(Screen.Home) { saveState = true }
+                                        popUpTo(Screen.HOME) { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true
                                     }
@@ -289,12 +291,12 @@ fun MainScaffold(
 
             NavHost(
                 navController = localTabController,
-                startDestination = Screen.Home,
+                startDestination = Screen.HOME,
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = 96.dp)
             ) {
-                composable(Screen.Home) { HomeScreen(modifier = Modifier, playerViewModel = playerViewModel) }
-                composable(Screen.Search) { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
-                composable(Screen.Library) { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.HOME) { HomeScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.SEARCH) { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.LIBRARY) { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
             }
         }
     }

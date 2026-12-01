@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -13,84 +14,121 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import com.arcrevisor.sonette.R
-import com.arcrevisor.sonette.data.SongMetadataRepo
+import com.arcrevisor.sonette.data.SongItem
+import com.arcrevisor.sonette.data.SongSurfaceDTO
+import com.arcrevisor.sonette.repositories.MusicRepo
 import com.arcrevisor.sonette.services.MusicService
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.MoreExecutors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
+
+sealed interface UiState<out T> {
+    data object Loading : UiState<Nothing>
+    data class Success<T>(val data: T) : UiState<T>
+    data class Error(val message: String) : UiState<Nothing>
+}
+
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val songMetadataRepo: SongMetadataRepo
+    private val musicRepo: MusicRepo
 ) : ViewModel() {
 
+    private var controllerFuture: ListenableFuture<MediaController>? = null
     private var mediaController: MediaController? = null
+
+    companion object {
+        private const val BASE_URL = "https://wetunemusic.dpdns.org/"
+    }
+
     private var pendingMediaItem: MediaItem? = null
+
+    // Example 1: List of albums
+    private val _songsState = MutableStateFlow<UiState<List<SongItem>>>(UiState.Loading)
+    val songsState: StateFlow<UiState<List<SongItem>>> = _songsState.asStateFlow()
+
+    fun loadSongs() {
+        Log.d("SonetteDebug", "loadSongs() called")
+
+        viewModelScope.launch {
+            _songsState.value = UiState.Loading
+            Log.d("SonetteDebug", "State set to UiState.Loading. Calling musicRepo.songs()...")
+
+            musicRepo.songs()
+                .onSuccess { songs ->
+                    Log.d("SonetteDebug", "musicRepo.songs() succeeded. Raw count: ${songs.size}")
+
+                    try {
+                        val songItems = songs.mapIndexed { index, song ->
+                            val coverUrl = buildCoverUrl(
+                                BASE_URL,
+                                "/album/cover/file",
+                                song.imageBucket,
+                                song.imageStorageKey
+                            )
+
+                            // Log the first item in detail to verify URL formatting & fields
+                            if (index == 0) {
+                                Log.d(
+                                    "SonetteDebug",
+                                    "Sample Song[0]: id=${song.songId}, title=${song.title}, coverUrl=$coverUrl"
+                                )
+                            }
+
+                            SongItem(
+                                id = song.songId,
+                                imageUri = coverUrl,
+                                title = song.title,
+                                subtitle = song.artists.joinToString(", ") { it.name }
+                                    .ifEmpty { "Unknown Artist" },
+                                onClick = { null }
+                            )
+                        }
+
+                        _songsState.value = UiState.Success(songItems)
+                        Log.d("SonetteDebug", "State updated to UiState.Success with ${songItems.size} items")
+                        Log.d("SonetteDebug", "1st item of array: ${songItems.get(0)}")
+                    } catch (e: Exception) {
+                        Log.e("SonetteDebug", "Crash while mapping songs to SongItem", e)
+                        _songsState.value = UiState.Error(e.localizedMessage ?: "Mapping error")
+                    }
+                }
+                .onFailure { exception ->
+                    Log.e("SonetteDebug", "musicRepo.songs() failed", exception)
+                    _songsState.value = UiState.Error(
+                        exception.localizedMessage ?: "Failed to load albums"
+                    )
+                }
+        }
+    }
 
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
 
-    val currentTrackTitle: StateFlow<String?> = songMetadataRepo.lastPlayedTitle
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
-
-    val currentTrackArtists: StateFlow<String?> = songMetadataRepo.lastPlayedArtists
-        .map { artists ->
-            if (artists.isEmpty()) null else artists.joinToString(", ")
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
-
-    val currentTrackCover: StateFlow<Int?> = songMetadataRepo.lastPlayedCover
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = R.drawable.no_cover_dark
-        )
-
     init {
-        val serviceIntent = Intent(context, MusicService::class.java)
-        ContextCompat.startForegroundService(context, serviceIntent)
+        val sessionToken = SessionToken(
+            context,
+            ComponentName(context, MusicService::class.java)
+        )
 
-        val sessionToken = SessionToken(context, ComponentName(context, MusicService::class.java))
-        val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+        controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+        controllerFuture?.addListener(
+            {
+                mediaController = controllerFuture?.get()
+                // Player is now connected and ready to receive MediaItems
+            },
+            MoreExecutors.directExecutor()
+        )
 
-        controllerFuture.addListener({
-            if (controllerFuture.isDone && !controllerFuture.isCancelled) {
-                val controller = controllerFuture.get()
-                mediaController = controller
-
-                _isPlaying.value = controller.isPlaying
-
-                pendingMediaItem?.let { item ->
-                    controller.setMediaItem(item)
-                    controller.prepare()
-                    controller.play()
-                    pendingMediaItem = null
-                }
-
-                controller.addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        _isPlaying.value = isPlaying
-                    }
-                })
-            }
-        }, ContextCompat.getMainExecutor(context))
+        loadSongs()
     }
 
     fun playAudio(
@@ -103,12 +141,6 @@ class PlayerViewModel @Inject constructor(
         ContextCompat.startForegroundService(context, serviceIntent)
 
         val displayTitle = title ?: uri.lastPathSegment ?: "Playing Track"
-
-        saveSongData(
-            artists = artists ?: listOf("Unknown"),
-            title = displayTitle,
-            coverId = coverId ?: R.drawable.no_cover_dark
-        )
 
         val mediaItem = MediaItem.Builder()
             .setUri(uri)
@@ -135,25 +167,44 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    fun saveSongData(
-        artists: List<String> = listOf("Unknown"),
-        title: String = "Unknown",
-        coverId: Int = R.drawable.no_cover_dark
-    ) {
-        Log.println(Log.INFO, "PlayerViewModel", "$artists $title $coverId")
-        viewModelScope.launch {
-            songMetadataRepo.saveLastPlayedSong(
-                artists,
-                title,
-                coverId,
-                mediaController?.currentPosition ?: 0
-            )
-        }
-    }
-
     override fun onCleared() {
         super.onCleared()
-        mediaController?.release()
-        mediaController = null
+        controllerFuture?.let { MediaController.releaseFuture(it) }
     }
+
+    private fun buildCoverUrl(
+        baseUrl: String,
+        endpointPath: String,
+        bucket: String?,
+        storageKey: String?
+    ): String? {
+        if (bucket.isNullOrBlank() || storageKey.isNullOrBlank()) return null
+
+        val normalizedKey = storageKey.replace("\\", "/")
+
+        return baseUrl.toUri()
+            .buildUpon()
+            .appendEncodedPath(endpointPath.trimStart('/'))
+            .appendQueryParameter("bucket", bucket)
+            .appendQueryParameter("key", normalizedKey)
+            .build()
+            .toString()
+    }
+}
+
+fun Long.toMinutesAndSeconds(padMinutes: Boolean = false): String {
+    val safeMillis = coerceAtLeast(0L)
+    val duration = safeMillis.milliseconds
+    val totalSeconds = duration.inWholeSeconds
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+
+    val minutePart = if (padMinutes) {
+        minutes.toString().padStart(2, '0')
+    } else {
+        minutes.toString()
+    }
+    val secondPart = seconds.toString().padStart(2, '0')
+
+    return "$minutePart:$secondPart"
 }

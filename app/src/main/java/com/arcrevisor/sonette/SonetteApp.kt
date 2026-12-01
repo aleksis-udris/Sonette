@@ -9,8 +9,6 @@ import javax.inject.Inject
 class SonetteApp
     : Application(){
 
-
-
     override fun onCreate() {
         super.onCreate()
     }

@@ -28,13 +28,10 @@ fun MiniPlayer(
     onMiniPlayerClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val currentTrackTitle by viewModel.currentTrackTitle.collectAsState()
-    val currentTrackArtists by viewModel.currentTrackArtists.collectAsState()
-    val currentTrackCover by viewModel.currentTrackCover.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
 
     // Only display the miniplayer if a track is actually loaded
-    if (currentTrackTitle != null) {
+    if (isPlaying) {
         Surface(
             modifier = modifier
                 .fillMaxWidth()
@@ -54,7 +51,7 @@ fun MiniPlayer(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(currentTrackCover ?: R.drawable.no_cover_dark)
+                        .data(R.drawable.no_cover_dark)
                         .size(width = 300, height = 300)
                         .build(),
                     contentDescription = null,
@@ -67,14 +64,14 @@ fun MiniPlayer(
                 // Track Info
                 Column(modifier = Modifier.padding(horizontal = 8.dp).weight(1f)) {
                     Text(
-                        text = currentTrackTitle ?: "Unknown",
+                        text = "Unknown",
                         color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                     Text(
-                        text = currentTrackArtists ?: "Unknown",
+                        text = "Unknown",
                         color = MaterialTheme.colorScheme.onPrimaryFixedVariant,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1
