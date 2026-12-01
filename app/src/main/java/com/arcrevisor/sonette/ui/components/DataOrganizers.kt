@@ -35,7 +35,8 @@ import kotlin.collections.lastIndex
 
 @Composable
 fun HorizontalScrollableGrid(
-    items: List<SongItem>
+    items: List<SongItem>,
+    onItemClick: (SongItem) -> Unit
 ) {
     val columnWidth = LocalWindowInfo.current.containerDpSize.width - 32.dp
     val chunkedItems = remember(items) { items.chunked(4) }
@@ -55,7 +56,9 @@ fun HorizontalScrollableGrid(
         LazyRow(
             state = listRowState,
             flingBehavior = listRowSnapFlingBehavior,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp)),
         ) {
             items(chunkedItems.size) { chunkIndex ->
                 val chunk = chunkedItems[chunkIndex]
@@ -79,10 +82,8 @@ fun HorizontalScrollableGrid(
                                     bottom = bottomPadding
                                 )
                                 .width(columnWidth),
-                            imageUri = item.imageUri,
-                            title = item.title,
-                            subtitle = item.subtitle,
-                            onClick = item.onClick
+                            item = item,
+                            onClick = onItemClick
                         )
                     }
                 }
@@ -108,11 +109,13 @@ fun MaterialCarouselList(
             i -> val item = items[i]
 
         SquareGridImageItem(
-            modifier = Modifier.fillMaxWidth().maskClip(RoundedCornerShape(12.dp)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .maskClip(RoundedCornerShape(12.dp)),
             imageId = item.imageResId,
             name = item.title,
             artistName = item.subtitle,
-            onClick = item.onClick,
+            onClick = {},
             focused = carouselState.currentItem == i
         )
     }
@@ -148,7 +151,7 @@ fun HorizontalCookieScrollableList(
                     .fillMaxSize(),
                 imageId = item.imageResId,
                 title = item.title,
-                onClick = item.onClick,
+                onClick = { },
                 shape = MaterialShapes.Cookie9Sided.toShape()
             )
         }
