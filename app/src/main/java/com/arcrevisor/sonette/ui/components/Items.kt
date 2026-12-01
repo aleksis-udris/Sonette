@@ -67,6 +67,7 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.arcrevisor.sonette.R
+import com.arcrevisor.sonette.data.SongItem
 import com.arcrevisor.sonette.models.PlayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -387,10 +388,8 @@ fun ListItem(
 @Composable
 fun ListItem(
     modifier: Modifier,
-    imageUri: String?,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
+    item: SongItem,
+    onClick: (SongItem) -> Unit
 ) {
     Box(
         modifier = modifier
@@ -400,19 +399,19 @@ fun ListItem(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(4.dp, 4.dp)
             .clickable {
-                onClick()
+                onClick(item)
             }
     ) {
         Row {
-            if (imageUri != null) {
+            if (item.imageUri != null) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(imageUri.toUri())
+                        .data(item.imageUri.toUri())
                         .size(width = 300, height = 300)
                         .build(),
                     contentDescription = null,
                     onError = { state ->
-                        Log.e("CoilDebug", "Failed URL: $imageUri", state.result.throwable)
+                        Log.e("CoilDebug", "Failed URL: ${item.imageUri}", state.result.throwable)
                     },
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -437,7 +436,7 @@ fun ListItem(
 
             Column {
                 Text(
-                    text = title,
+                    text = item.title,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMediumEmphasized,
                     fontWeight = FontWeight.Bold,
@@ -448,7 +447,7 @@ fun ListItem(
                 )
 
                 Text(
-                    text = subtitle,
+                    text = item.subtitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,

@@ -7,8 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,23 +43,30 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.arcrevisor.sonette.models.HomeViewModel
 import com.arcrevisor.sonette.models.PlayerViewModel
 import com.arcrevisor.sonette.ui.components.MiniPlayer
 import com.arcrevisor.sonette.ui.screens.scaffolds.AccountScreen
@@ -73,6 +78,7 @@ import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
 import com.arcrevisor.sonette.ui.theme.AppTypography
 import com.arcrevisor.sonette.ui.theme.CascadiaMonoFontFamily
 import com.arcrevisor.sonette.ui.theme.SonetteTheme
+import com.arcrevisor.sonette.ui.theme.loadImageBitmapFromUrl
 import com.materialkolor.PaletteStyle
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -97,7 +103,6 @@ object Screen {
     const val LISTENING_HISTORY = "listening_history"
 }
 
-var chosenImage by mutableIntStateOf(R.drawable.sctw)
 
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
 @AndroidEntryPoint
@@ -114,8 +119,21 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            val context = LocalContext.current
+            val playerViewModel: PlayerViewModel = hiltViewModel()
+            val currentSong by playerViewModel.currentSong.collectAsStateWithLifecycle()
+            var songCoverBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+
+            LaunchedEffect(currentSong?.imageUri) {
+                songCoverBitmap = loadImageBitmapFromUrl(
+                    context = context,
+                    imageUrl = currentSong?.imageUri
+                )
+            }
+
             SonetteTheme(
-                image = ImageBitmap.imageResource(id = chosenImage),
+                // Uses the playing song's cover art if loaded, otherwise falls back to R.drawable.sctw
+                image = songCoverBitmap ?: ImageBitmap.imageResource(id = R.drawable.sctw),
                 content = {
                     RootNavigation(modifier = Modifier.fillMaxSize())
                 },
@@ -131,6 +149,7 @@ class MainActivity : ComponentActivity() {
 fun RootNavigation(modifier: Modifier) {
     val navController = rememberNavController()
     val playerViewModel: PlayerViewModel = hiltViewModel()
+    val homeViewModel: HomeViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
@@ -141,7 +160,8 @@ fun RootNavigation(modifier: Modifier) {
             MainScaffold(
                 modifier = Modifier,
                 rootNavController = navController,
-                playerViewModel = playerViewModel
+                playerViewModel = playerViewModel,
+                homeViewModel = homeViewModel
             )
         }
 
@@ -161,7 +181,8 @@ fun RootNavigation(modifier: Modifier) {
 fun MainScaffold(
     modifier: Modifier,
     rootNavController: NavController,
-    playerViewModel: PlayerViewModel
+    playerViewModel: PlayerViewModel,
+    homeViewModel: HomeViewModel
 ) {
     // Inner destination controller tracking home, search, and library states independently
     val localTabController = rememberNavController()
@@ -244,7 +265,7 @@ fun MainScaffold(
                 MiniPlayer(
                     modifier = modifier
                         .padding(bottom = 16.dp, start = 16.dp, end = 16.dp) ,
-                    viewModel = playerViewModel,
+                    playerViewModel = playerViewModel,
                     onMiniPlayerClick = { /* Implement */ },
                 )
                 NavigationBar(
@@ -294,7 +315,7 @@ fun MainScaffold(
                 startDestination = Screen.HOME,
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = 96.dp)
             ) {
-                composable(Screen.HOME) { HomeScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable(Screen.HOME) { HomeScreen(modifier = Modifier, homeViewModel = homeViewModel) }
                 composable(Screen.SEARCH) { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
                 composable(Screen.LIBRARY) { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
             }
