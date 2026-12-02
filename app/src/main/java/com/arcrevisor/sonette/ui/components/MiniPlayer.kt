@@ -89,7 +89,7 @@ fun MiniPlayer(
                         maxLines = 1
                     )
                     Text(
-                        text = song.subtitle,
+                        text = song.subtitleArtists.joinToString(", ") {it.name},
                         color = MaterialTheme.colorScheme.onPrimaryFixedVariant,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1

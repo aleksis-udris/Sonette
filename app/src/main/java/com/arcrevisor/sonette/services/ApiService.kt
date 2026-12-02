@@ -7,7 +7,7 @@ import com.arcrevisor.sonette.data.*
 interface ApiService {
 
     @GET("/album/{album_id}/detailed")
-    suspend fun detailedAlbum(@Path("album_id") albumId: String): AlbumDetailedDTO
+    suspend fun detailedAlbum(@Path("album_id") albumId: String): AlbumDetailedResponseDTO
 
     @GET("/song/{song_id}/detailed")
     suspend fun detailedSong(@Path("song_id") songId: String): SongDetailedDTO

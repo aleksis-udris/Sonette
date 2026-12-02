@@ -1,6 +1,7 @@
 package com.arcrevisor.sonette.data
 
 import androidx.annotation.DrawableRes
+import androidx.core.net.toUri
 import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface UiState<out T> {
@@ -13,10 +14,10 @@ data class SongItem(
     val id: String,
     val imageUri: String?,
     val title: String,
-    val subtitle: String,
+    val subtitleArtists: List<SubtitleArtist>,
     val streamUrl: String?,
     val trackNumber: Int?,
-    val durationMs: Int?,
+    val durationMs: Long?,
     val explicit: Boolean?
 )
 
@@ -26,13 +27,30 @@ data class ArtistItem(
     val title: String,
 )
 
-data class ReleaseItem(
+data class SubtitleArtist(
+    val id: String,
+    val name: String
+)
+
+data class AlbumItem(
     val id: String,
     val imageUri: String?,
     val title: String,
-    val subtitle: String,
+    val subtitleArtists: List<SubtitleArtist>,
     val type: String,
     val totalTracks: Int
+)
+
+data class AlbumItemDetailed(
+    val id: String,
+    val imageUri: String?,
+    val title: String,
+    val subtitleArtists: List<SubtitleArtist>,
+    val type: String,
+    val totalTracks: Int,
+    val releaseDate: String,
+    val durationMs: Long?,
+    val tracks: List<SongItem>
 )
 
 fun Long.toMinutesAndSeconds(padMinutes: Boolean = false): String {
@@ -50,4 +68,32 @@ fun Long.toMinutesAndSeconds(padMinutes: Boolean = false): String {
     val secondPart = seconds.toString().padStart(2, '0')
 
     return "$minutePart:$secondPart"
+}
+
+fun buildImageUrl(
+    endpointPath: String,
+    bucket: String?,
+    storageKey: String?
+): String? {
+    if (bucket.isNullOrBlank() || storageKey.isNullOrBlank()) return null
+
+    val normalizedKey = storageKey.replace("\\", "/")
+
+    return "https://wetunemusic.dpdns.org/".toUri()
+        .buildUpon()
+        .appendEncodedPath(endpointPath.trimStart('/'))
+        .appendQueryParameter("bucket", bucket)
+        .appendQueryParameter("key", normalizedKey)
+        .build()
+        .toString()
+}
+
+fun buildStreamUrl(
+    endpointPath: String
+): String {
+    return "https://wetunemusic.dpdns.org/".toUri()
+        .buildUpon()
+        .appendEncodedPath(endpointPath.trimStart('/'))
+        .build()
+        .toString()
 }

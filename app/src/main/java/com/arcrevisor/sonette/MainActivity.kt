@@ -69,9 +69,15 @@ import androidx.navigation.compose.rememberNavController
 import com.arcrevisor.sonette.models.HomeViewModel
 import com.arcrevisor.sonette.models.PlayerViewModel
 import com.arcrevisor.sonette.ui.components.MiniPlayer
-import com.arcrevisor.sonette.ui.screens.scaffolds.AccountScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.ListeningHistoryScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.SettingsScreen
+import com.arcrevisor.sonette.ui.navigation.AccountRoute
+import com.arcrevisor.sonette.ui.navigation.AlbumRoute
+import com.arcrevisor.sonette.ui.navigation.ArtistRoute
+import com.arcrevisor.sonette.ui.navigation.HomeTab
+import com.arcrevisor.sonette.ui.navigation.LibraryTab
+import com.arcrevisor.sonette.ui.navigation.ListeningHistoryRoute
+import com.arcrevisor.sonette.ui.navigation.RootNavigation
+import com.arcrevisor.sonette.ui.navigation.SearchTab
+import com.arcrevisor.sonette.ui.navigation.SettingsRoute
 import com.arcrevisor.sonette.ui.screens.screens.HomeScreen
 import com.arcrevisor.sonette.ui.screens.screens.LibraryScreen
 import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
@@ -82,26 +88,7 @@ import com.arcrevisor.sonette.ui.theme.loadImageBitmapFromUrl
 import com.materialkolor.PaletteStyle
 import dagger.hilt.android.AndroidEntryPoint
 
-object Screen {
-    // Main Scaffold Subscreens
-    const val HOME = "home"
-    const val SEARCH = "search"
-    const val LIBRARY = "library"
 
-    // Seperate Scaffolds & Their Screens
-    const val SETTINGS = "settings"
-    // Settings Subscreens
-    /*
-    const val Appearance = "appearance"
-    const val Playback = "playback"
-    const val LyricBehaviour = "lyric_behaviour"
-    const val Network = "network"
-    */
-
-    const val ACCOUNT = "account"
-
-    const val LISTENING_HISTORY = "listening_history"
-}
 
 
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
@@ -144,38 +131,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun RootNavigation(modifier: Modifier) {
-    val navController = rememberNavController()
-    val playerViewModel: PlayerViewModel = hiltViewModel()
-    val homeViewModel: HomeViewModel = hiltViewModel()
 
-    NavHost(
-        navController = navController,
-        startDestination = "main_content",
-        modifier = modifier.background(MaterialTheme.colorScheme.background)
-    ) {
-        composable("main_content") {
-            MainScaffold(
-                modifier = Modifier,
-                rootNavController = navController,
-                playerViewModel = playerViewModel,
-                homeViewModel = homeViewModel
-            )
-        }
-
-        composable(Screen.SETTINGS) {
-            SettingsScreen(Modifier, onBack = { navController.popBackStack() })
-        }
-        composable(Screen.ACCOUNT) {
-            AccountScreen(Modifier, onBack = { navController.popBackStack() })
-        }
-        composable(Screen.LISTENING_HISTORY) {
-            ListeningHistoryScreen(Modifier, onBack = { navController.popBackStack() })
-        }
-    }
-}
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MainScaffold(
@@ -187,7 +143,7 @@ fun MainScaffold(
     // Inner destination controller tracking home, search, and library states independently
     val localTabController = rememberNavController()
     val navBackStackEntry by localTabController.currentBackStackEntryAsState()
-    val currentTabRoute = navBackStackEntry?.destination?.route ?: Screen.HOME
+    val currentTabRoute = navBackStackEntry?.destination?.route ?: HomeTab
 
     Scaffold(
         modifier = modifier
@@ -200,10 +156,10 @@ fun MainScaffold(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.clickable{
-                            if (currentTabRoute != Screen.HOME) {
-                                localTabController.navigate(Screen.HOME) {
+                            if (currentTabRoute != HomeTab) {
+                                localTabController.navigate(HomeTab) {
                                     // Pops back to the initial dashboard state to avoid messy backstack piling
-                                    popUpTo(Screen.HOME) { saveState = true }
+                                    popUpTo(HomeTab) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -227,7 +183,7 @@ fun MainScaffold(
                 },
                 actions = {
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.LISTENING_HISTORY)
+                        rootNavController.navigate(ListeningHistoryRoute)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.Circle,
@@ -237,7 +193,7 @@ fun MainScaffold(
                     }
 
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.ACCOUNT)
+                        rootNavController.navigate(AccountRoute)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.AccountCircle,
@@ -246,7 +202,7 @@ fun MainScaffold(
                         )
                     }
                     IconButton(onClick = {
-                        rootNavController.navigate(Screen.SETTINGS)
+                        rootNavController.navigate(SettingsRoute)
                     }) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
@@ -272,9 +228,9 @@ fun MainScaffold(
                     modifier = Modifier.height(96.dp)
                 ) {
                     val tabs = listOf(
-                        Triple(Screen.HOME, Icons.Filled.Home, Icons.Outlined.Home),
-                        Triple(Screen.SEARCH, Icons.Filled.Search, Icons.Outlined.Search),
-                        Triple(Screen.LIBRARY, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
+                        Triple(HomeTab, Icons.Filled.Home, Icons.Outlined.Home),
+                        Triple(SearchTab, Icons.Filled.Search, Icons.Outlined.Search),
+                        Triple(LibraryTab, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
                     )
 
                     tabs.forEach { (route, filledIcon, outlinedIcon) ->
@@ -284,7 +240,7 @@ fun MainScaffold(
                             onClick = {
                                 if (currentTabRoute != route) {
                                     localTabController.navigate(route) {
-                                        popUpTo(Screen.HOME) { saveState = true }
+                                        popUpTo(HomeTab) { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true
                                     }
@@ -309,16 +265,27 @@ fun MainScaffold(
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
-
             NavHost(
                 navController = localTabController,
-                startDestination = Screen.HOME,
-                modifier = Modifier.padding(top = innerPadding.calculateTopPadding(), bottom = 96.dp)
+                startDestination = HomeTab,
+                modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
             ) {
-                composable(Screen.HOME) { HomeScreen(modifier = Modifier, homeViewModel = homeViewModel) }
-                composable(Screen.SEARCH) { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
-                composable(Screen.LIBRARY) { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable<HomeTab> { HomeScreen(
+                        modifier = Modifier,
+                        bottomContentPadding = innerPadding.calculateBottomPadding(),
+                        homeViewModel = homeViewModel,
+                        onAlbumClick = { albumId ->
+                            rootNavController.navigate(AlbumRoute(albumId = albumId))
+                        },
+                        onArtistClick = { artistId ->
+                            rootNavController.navigate(ArtistRoute(artistId = artistId))
+                        }
+                    )
+                }
+                composable<SearchTab> { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
+                composable<LibraryTab> { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
             }
         }
     }
 }
+

@@ -1,6 +1,5 @@
 package com.arcrevisor.sonette.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
@@ -28,7 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.arcrevisor.sonette.data.ArtistItem
-import com.arcrevisor.sonette.data.ReleaseItem
+import com.arcrevisor.sonette.data.AlbumItem
 import com.arcrevisor.sonette.data.SongItem
 import kotlin.collections.chunked
 import kotlin.collections.forEachIndexed
@@ -95,7 +94,8 @@ fun HorizontalScrollableGrid(
 
 @Composable
 fun MaterialCarouselList(
-    items: List<ReleaseItem>,
+    items: List<AlbumItem>,
+    onAlbumClick: (String) -> Unit
 ) {
     val carouselState = rememberCarouselState { items.count() }
 
@@ -113,9 +113,9 @@ fun MaterialCarouselList(
                 .maskClip(RoundedCornerShape(12.dp)),
             imageRef = item.imageUri,
             name = item.title,
-            artistName = item.subtitle,
+            artistName = item.subtitleArtists.joinToString(", ") { it.name },
             onClick = {
-                Log.d("SonetteDebug", "Opened album with id of ${item.id}")
+                onAlbumClick(item.id)
             },
             focused = carouselState.currentItem == i
         )

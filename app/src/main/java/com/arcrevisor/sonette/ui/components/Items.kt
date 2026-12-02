@@ -447,7 +447,7 @@ fun ListItem(
                 )
 
                 Text(
-                    text = item.subtitle,
+                    text = item.subtitleArtists.joinToString(", ") { it.name },
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,

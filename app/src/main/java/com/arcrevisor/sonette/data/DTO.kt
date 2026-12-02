@@ -27,16 +27,23 @@ data class GenreDTO (
 )
 
 @Serializable
+data class AlbumDetailedResponseDTO (
+    @SerialName("album") val album: AlbumDetailedDTO
+)
+
+@Serializable
 data class AlbumDetailedDTO (
     @SerialName("album_id") val albumId: String,
     @SerialName("title") val title: String,
     @SerialName("type") val type: String = "album",
     @SerialName("label") val label: String? = null,
     @SerialName("img_bucket") val imageBucket: String? = null,
-    @SerialName("img_storage_key") val imageStorageKey: String? = null,
+    @SerialName("img_storage_key") val imageStorageKey: String,
+    @SerialName("total_tracks") val totalTracks: Int,
     @SerialName("release_date") val releaseDate: String,
     @SerialName("artists") val artists: List<ArtistReference> = emptyList(),
-    @SerialName("album_songs") val albumSongs: List<SongSurfaceDTO> = emptyList()
+    @SerialName("duration_ms") val durationMs: Long,
+    @SerialName("album_songs") val albumSongs: Map<String, SongSurfaceDTO>
 )
 
 @Serializable

@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.components
+package com.arcrevisor.sonette.ui.screens.scaffolds
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,16 +13,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.arcrevisor.sonette.models.ArtistViewModel
 
 @Composable
-fun AlbumScaffold(
+fun ArtistScaffold(
     modifier: Modifier = Modifier,
+    artistViewModel: ArtistViewModel,
     onBack: () -> Unit
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Account") },
+                title = { Text("Artist") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -37,7 +39,7 @@ fun AlbumScaffold(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            Text("This is album")
+            Text("This is artist")
         }
     }
 }

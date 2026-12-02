@@ -1,12 +1,14 @@
 package com.arcrevisor.sonette.models
 
 import android.util.Log
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arcrevisor.sonette.data.ReleaseItem
+import com.arcrevisor.sonette.data.AlbumItem
 import com.arcrevisor.sonette.data.SongItem
+import com.arcrevisor.sonette.data.SubtitleArtist
 import com.arcrevisor.sonette.data.UiState
+import com.arcrevisor.sonette.data.buildImageUrl
+import com.arcrevisor.sonette.data.buildStreamUrl
 import com.arcrevisor.sonette.playback.PlaybackController
 import com.arcrevisor.sonette.repositories.MusicRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,7 +17,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.text.ifEmpty
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -23,16 +24,11 @@ class HomeViewModel @Inject constructor(
     private val playbackController: PlaybackController
 ) : ViewModel() {
 
-    companion object {
-        private const val BASE_URL = "https://wetunemusic.dpdns.org/"
-        private const val COVER_ENDPOINT = "/album/cover/file"
-    }
-
     private val _songsState = MutableStateFlow<UiState<List<SongItem>>>(UiState.Loading)
     val songsState: StateFlow<UiState<List<SongItem>>> = _songsState.asStateFlow()
 
-    private val _albumsState = MutableStateFlow<UiState<List<ReleaseItem>>>(UiState.Loading)
-    val albumsState: StateFlow<UiState<List<ReleaseItem>>> = _albumsState.asStateFlow()
+    private val _albumsState = MutableStateFlow<UiState<List<AlbumItem>>>(UiState.Loading)
+    val albumsState: StateFlow<UiState<List<AlbumItem>>> = _albumsState.asStateFlow()
 
     init {
         loadSongs()
@@ -49,7 +45,6 @@ class HomeViewModel @Inject constructor(
                     try {
                         val songItems = songs.mapIndexed { index, song ->
                             val coverUrl = buildImageUrl(
-                                BASE_URL,
                                 "/album/cover/file",
                                 song.imageBucket,
                                 song.imageStorageKey
@@ -66,8 +61,13 @@ class HomeViewModel @Inject constructor(
                                 id = song.songId,
                                 imageUri = coverUrl,
                                 title = song.title,
-                                subtitle = song.artists.joinToString(", ") { it.name }
-                                    .ifEmpty { "Unknown Artist" },
+                                subtitleArtists = song.artists.map {
+                                    artist ->
+                                    SubtitleArtist(
+                                        id = artist.artistId,
+                                        name = artist.name
+                                    )
+                                },
                                 streamUrl = buildStreamUrl(
                                     "/song/${song.songId}/stream/lossless"
                                 ),
@@ -103,18 +103,22 @@ class HomeViewModel @Inject constructor(
                     try {
                         val albumItems = albums.mapIndexed { index, album ->
                             val coverUrl = buildImageUrl(
-                                BASE_URL,
                                 "/album/cover/file",
                                 album.imageBucket,
                                 album.imageStorageKey
                             )
 
-                            ReleaseItem(
+                            AlbumItem(
                                 id = album.albumId,
                                 imageUri = coverUrl,
                                 title = album.title,
-                                subtitle = album.artists.joinToString(", ") { it.name }
-                                    .ifEmpty { "Unknown Artist" },
+                                subtitleArtists = album.artists.map {
+                                        artist ->
+                                    SubtitleArtist(
+                                        id = artist.artistId,
+                                        name = artist.name
+                                    )
+                                },
                                 type = album.type,
                                 totalTracks = album.totalTracks
                             )
@@ -134,35 +138,6 @@ class HomeViewModel @Inject constructor(
                     )
                 }
         }
-    }
-
-    private fun buildImageUrl(
-        baseUrl: String,
-        endpointPath: String,
-        bucket: String?,
-        storageKey: String?
-    ): String? {
-        if (bucket.isNullOrBlank() || storageKey.isNullOrBlank()) return null
-
-        val normalizedKey = storageKey.replace("\\", "/")
-
-        return baseUrl.toUri()
-            .buildUpon()
-            .appendEncodedPath(endpointPath.trimStart('/'))
-            .appendQueryParameter("bucket", bucket)
-            .appendQueryParameter("key", normalizedKey)
-            .build()
-            .toString()
-    }
-
-    private fun buildStreamUrl(
-        endpointPath: String
-    ): String {
-        return BASE_URL.toUri()
-            .buildUpon()
-            .appendEncodedPath(endpointPath.trimStart('/'))
-            .build()
-            .toString()
     }
 
     fun playSong(songItem: SongItem) {

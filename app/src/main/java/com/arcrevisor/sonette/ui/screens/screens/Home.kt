@@ -21,9 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.arcrevisor.sonette.data.ReleaseItem
+import com.arcrevisor.sonette.data.AlbumItem
 import com.arcrevisor.sonette.data.SongItem
 import com.arcrevisor.sonette.data.UiState
 import com.arcrevisor.sonette.models.HomeViewModel
@@ -36,12 +37,15 @@ import com.arcrevisor.sonette.ui.components.MaterialCarouselList
 @Composable
 fun HomeScreen(
     modifier: Modifier,
-    homeViewModel: HomeViewModel
+    bottomContentPadding: Dp,
+    homeViewModel: HomeViewModel,
+    onAlbumClick: (String) -> Unit,
+    onArtistClick: (String) -> Unit
     ) {
     val scrollState = rememberScrollState()
 
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(scrollState),
+        modifier = modifier.fillMaxWidth().verticalScroll(scrollState).padding(bottom = bottomContentPadding),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -111,6 +115,7 @@ fun HomeScreen(
                 }
             }
         }
+
         // Albums section
         Text(
             text = "Check Out These Albums",
@@ -134,10 +139,11 @@ fun HomeScreen(
                     CircularProgressIndicator()
                 }
             }
-            is UiState.Success<List<ReleaseItem>> -> {
+            is UiState.Success<List<AlbumItem>> -> {
                 // currentState.data is your List<SongItem>
                 MaterialCarouselList(
-                    items = currentState.data
+                    items = currentState.data,
+                    onAlbumClick = onAlbumClick
                     )
             }
             is UiState.Error -> {
