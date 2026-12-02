@@ -4,7 +4,9 @@ import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arcrevisor.sonette.data.ReleaseItem
 import com.arcrevisor.sonette.data.SongItem
+import com.arcrevisor.sonette.data.UiState
 import com.arcrevisor.sonette.playback.PlaybackController
 import com.arcrevisor.sonette.repositories.MusicRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,18 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.text.ifEmpty
 
-sealed interface UiState<out T> {
-    data object Loading : UiState<Nothing>
-    data class Success<T>(val data: T) : UiState<T>
-    data class Error(val message: String) : UiState<Nothing>
-}
-
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val musicRepo: MusicRepo,
     private val playbackController: PlaybackController
 ) : ViewModel() {
-
 
     companion object {
         private const val BASE_URL = "https://wetunemusic.dpdns.org/"
@@ -36,8 +31,12 @@ class HomeViewModel @Inject constructor(
     private val _songsState = MutableStateFlow<UiState<List<SongItem>>>(UiState.Loading)
     val songsState: StateFlow<UiState<List<SongItem>>> = _songsState.asStateFlow()
 
+    private val _albumsState = MutableStateFlow<UiState<List<ReleaseItem>>>(UiState.Loading)
+    val albumsState: StateFlow<UiState<List<ReleaseItem>>> = _albumsState.asStateFlow()
+
     init {
         loadSongs()
+        loadAlbums()
     }
 
     fun loadSongs() {
@@ -71,7 +70,10 @@ class HomeViewModel @Inject constructor(
                                     .ifEmpty { "Unknown Artist" },
                                 streamUrl = buildStreamUrl(
                                     "/song/${song.songId}/stream/lossless"
-                                )
+                                ),
+                                trackNumber = null,
+                                durationMs = null,
+                                explicit = song.explicit
                             )
                         }
 
@@ -86,6 +88,48 @@ class HomeViewModel @Inject constructor(
                 .onFailure { exception ->
                     Log.e("SonetteDebug", "musicRepo.songs() failed", exception)
                     _songsState.value = UiState.Error(
+                        exception.localizedMessage ?: "Failed to load albums"
+                    )
+                }
+        }
+    }
+
+    fun loadAlbums() {
+        viewModelScope.launch {
+            _albumsState.value = UiState.Loading
+
+            musicRepo.albums()
+                .onSuccess { albums ->
+                    try {
+                        val albumItems = albums.mapIndexed { index, album ->
+                            val coverUrl = buildImageUrl(
+                                BASE_URL,
+                                "/album/cover/file",
+                                album.imageBucket,
+                                album.imageStorageKey
+                            )
+
+                            ReleaseItem(
+                                id = album.albumId,
+                                imageUri = coverUrl,
+                                title = album.title,
+                                subtitle = album.artists.joinToString(", ") { it.name }
+                                    .ifEmpty { "Unknown Artist" },
+                                type = album.type,
+                                totalTracks = album.totalTracks
+                            )
+                        }
+
+                        _albumsState.value = UiState.Success(albumItems)
+                    }
+                    catch (e: Exception) {
+                        Log.e("SonetteDebug", "Crash while mapping songs to AlbumItem", e)
+                        _albumsState.value = UiState.Error(e.localizedMessage ?: "Mapping error")
+                    }
+                }
+                .onFailure { exception ->
+                    Log.e("SonetteDebug", "musicRepo.albums() failed", exception)
+                    _albumsState.value = UiState.Error(
                         exception.localizedMessage ?: "Failed to load albums"
                     )
                 }

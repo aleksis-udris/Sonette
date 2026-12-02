@@ -1,5 +1,6 @@
 package com.arcrevisor.sonette.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
@@ -105,17 +106,17 @@ fun MaterialCarouselList(
             .wrapContentHeight()
             .padding(top = 16.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
         itemSpacing = 8.dp
-    ) {
-            i -> val item = items[i]
-
+    ) { i -> val item = items[i]
         SquareGridImageItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .maskClip(RoundedCornerShape(12.dp)),
-            imageId = item.imageResId,
+            imageRef = item.imageUri,
             name = item.title,
             artistName = item.subtitle,
-            onClick = {},
+            onClick = {
+                Log.d("SonetteDebug", "Opened album with id of ${item.id}")
+            },
             focused = carouselState.currentItem == i
         )
     }

@@ -32,7 +32,7 @@ interface ApiService {
     suspend fun allSongs(): AllSongsResponseDTO
 
     @GET("/albums")
-    suspend fun allAlbums(): List<AlbumSurfaceDTO>
+    suspend fun allAlbums(): AllAlbumsResponseDTO
 
     @GET("/artists")
     suspend fun allArtists(): List<ArtistSurfaceDTO>
