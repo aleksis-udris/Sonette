@@ -2,7 +2,6 @@ package com.arcrevisor.sonette.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.util.Date
 
 
 @Serializable
@@ -47,13 +46,19 @@ data class AlbumSurfaceDTO (
     @SerialName("type") val type: String = "album",
     @SerialName("img_bucket") val imageBucket: String? = null,
     @SerialName("img_storage_key") val imageStorageKey: String? = null,
-    @SerialName("release_date") val releaseDate: String,
-    @SerialName("artists") val artists: List<ArtistReference> = emptyList()
+    @SerialName("artists") val artists: List<ArtistReference> = emptyList(),
+    @SerialName("total_tracks") val totalTracks: Int
 )
 
 @Serializable
 data class AllSongsResponseDTO(
     @SerialName("songs") val songs: Map<String, SongSurfaceDTO>
+)
+
+
+@Serializable
+data class AllAlbumsResponseDTO(
+    @SerialName("albums") val albums: Map<String, AlbumSurfaceDTO>
 )
 
 @Serializable

@@ -217,7 +217,7 @@ fun GridImageItemWithText(
 @Composable
 fun SquareGridImageItem(
     modifier: Modifier,
-    imageId: Any?,
+    imageRef: Any?,
     name: String,
     artistName: String,
     onClick: () -> Unit,
@@ -233,7 +233,7 @@ fun SquareGridImageItem(
         // Image Item
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(imageId)
+                .data(imageRef)
                 .size(width = 500, height =500)
                 .build(),
             contentDescription = null,
@@ -246,7 +246,7 @@ fun SquareGridImageItem(
         // Blur Layer using [.graphicsLayer()]
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(imageId)
+                .data(imageRef)
                 .size(width = 500, height =500)
                 .build(),
             contentDescription = null,

@@ -23,10 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arcrevisor.sonette.data.ReleaseItem
 import com.arcrevisor.sonette.data.SongItem
+import com.arcrevisor.sonette.data.UiState
 import com.arcrevisor.sonette.models.HomeViewModel
-import com.arcrevisor.sonette.models.UiState
 import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
+import com.arcrevisor.sonette.ui.components.MaterialCarouselList
 
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class
@@ -119,5 +121,38 @@ fun HomeScreen(
                 .padding(horizontal = 16.dp)
         )
 
+        val albumState by homeViewModel.albumsState.collectAsStateWithLifecycle()
+
+        when (val currentState = albumState) {
+            is UiState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            is UiState.Success<List<ReleaseItem>> -> {
+                // currentState.data is your List<SongItem>
+                MaterialCarouselList(
+                    items = currentState.data
+                    )
+            }
+            is UiState.Error -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = currentState.message)
+                    Button(onClick = { homeViewModel.loadSongs() }) {
+                        Text("Retry")
+                    }
+                }
+            }
+        }
     }
 }

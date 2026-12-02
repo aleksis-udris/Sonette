@@ -3,12 +3,21 @@ package com.arcrevisor.sonette.data
 import androidx.annotation.DrawableRes
 import kotlin.time.Duration.Companion.milliseconds
 
+sealed interface UiState<out T> {
+    data object Loading : UiState<Nothing>
+    data class Success<T>(val data: T) : UiState<T>
+    data class Error(val message: String) : UiState<Nothing>
+}
+
 data class SongItem(
     val id: String,
     val imageUri: String?,
     val title: String,
     val subtitle: String,
-    val streamUrl: String?
+    val streamUrl: String?,
+    val trackNumber: Int?,
+    val durationMs: Int?,
+    val explicit: Boolean?
 )
 
 data class ArtistItem(
@@ -18,10 +27,12 @@ data class ArtistItem(
 )
 
 data class ReleaseItem(
-    val id: Int,
-    @param:DrawableRes val imageResId: Int,
+    val id: String,
+    val imageUri: String?,
     val title: String,
     val subtitle: String,
+    val type: String,
+    val totalTracks: Int
 )
 
 fun Long.toMinutesAndSeconds(padMinutes: Boolean = false): String {
