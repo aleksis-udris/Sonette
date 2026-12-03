@@ -154,7 +154,7 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(text = currentState.message)
-                    Button(onClick = { homeViewModel.loadSongs() }) {
+                    Button(onClick = { homeViewModel.loadAlbums() }) {
                         Text("Retry")
                     }
                 }
