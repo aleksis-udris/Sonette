@@ -66,6 +66,7 @@ androidComponents {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.media3.inspector)
@@ -75,6 +76,7 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.5.0")
 
     implementation(libs.hilt.android)
+    implementation(libs.ui.graphics)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
