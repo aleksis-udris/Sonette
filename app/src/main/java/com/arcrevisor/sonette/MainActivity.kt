@@ -111,6 +111,9 @@ class MainActivity : ComponentActivity() {
             val currentSong by playerViewModel.currentSong.collectAsStateWithLifecycle()
             var songCoverBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
 
+            val fallbackBitmap = ImageBitmap.imageResource(id = R.drawable.sctw)
+
+
             LaunchedEffect(currentSong?.imageUri) {
                 songCoverBitmap = loadImageBitmapFromUrl(
                     context = context,
@@ -120,7 +123,7 @@ class MainActivity : ComponentActivity() {
 
             SonetteTheme(
                 // Uses the playing song's cover art if loaded, otherwise falls back to R.drawable.sctw
-                image = songCoverBitmap ?: ImageBitmap.imageResource(id = R.drawable.sctw),
+                image = songCoverBitmap ?: fallbackBitmap,
                 content = {
                     RootNavigation(modifier = Modifier.fillMaxSize())
                 },
