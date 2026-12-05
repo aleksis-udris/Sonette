@@ -1,9 +1,8 @@
 package com.arcrevisor.sonette
 
 import android.app.Application
-import androidx.media3.exoplayer.ExoPlayer
+import android.os.StrictMode
 import dagger.hilt.android.HiltAndroidApp
-import javax.inject.Inject
 
 @HiltAndroidApp
 class SonetteApp
@@ -11,5 +10,14 @@ class SonetteApp
 
     override fun onCreate() {
         super.onCreate()
+
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder()
+                    .detectAll()
+                    .penaltyLog()
+                    .build()
+            )
+        }
     }
 }

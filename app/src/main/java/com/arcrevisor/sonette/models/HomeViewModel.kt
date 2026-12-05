@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arcrevisor.sonette.data.AlbumItem
+import com.arcrevisor.sonette.data.ArtistItem
 import com.arcrevisor.sonette.data.SongItem
 import com.arcrevisor.sonette.data.SubtitleArtist
 import com.arcrevisor.sonette.data.UiState
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -30,9 +32,14 @@ class HomeViewModel @Inject constructor(
     private val _albumsState = MutableStateFlow<UiState<List<AlbumItem>>>(UiState.Loading)
     val albumsState: StateFlow<UiState<List<AlbumItem>>> = _albumsState.asStateFlow()
 
+    private val _artistsState = MutableStateFlow<UiState<List<ArtistItem>>>(UiState.Loading)
+
+    val artistsState: StateFlow<UiState<List<ArtistItem>>> = _artistsState.asStateFlow()
+
     init {
         loadSongs()
         loadAlbums()
+        loadArtists()
     }
 
     fun loadSongs() {
@@ -135,6 +142,51 @@ class HomeViewModel @Inject constructor(
                     Log.e("SonetteDebug", "musicRepo.albums() failed", exception)
                     _albumsState.value = UiState.Error(
                         exception.localizedMessage ?: "Failed to load albums"
+                    )
+                }
+        }
+    }
+
+    fun loadArtists() {
+        viewModelScope.launch {
+            _artistsState.value = UiState.Loading
+
+            musicRepo.artists()
+                .onSuccess { artists ->
+                    try {
+
+                        val artistItems = artists.mapIndexed { index, artist ->
+                            var verified = false
+
+                            if (LocalDateTime.parse(artist.verifiedAt) < LocalDateTime.now()) {
+                                verified = true
+                            }
+
+                            val coverUrl = buildImageUrl(
+                                "/artist/picture/file",
+                                artist.imageBucket,
+                                artist.imageStorageKey
+                            )
+
+                            ArtistItem(
+                                id = artist.artistId,
+                                name = artist.name,
+                                imageUri = coverUrl,
+                                verified = verified
+                            )
+                        }
+
+                        _artistsState.value = UiState.Success(artistItems)
+                    }
+                    catch (e: Exception) {
+                        Log.e("SonetteDebug", "Crash while mapping artists to ArtistSurfaceDTO", e)
+                        _artistsState.value = UiState.Error(e.localizedMessage ?: "Mapping error")
+                    }
+                }
+                .onFailure { exception ->
+                    Log.e("SonetteDebug", "musicRepo.artists() failed", exception)
+                    _artistsState.value = UiState.Error(
+                        exception.localizedMessage ?: "Failed to load artists"
                     )
                 }
         }

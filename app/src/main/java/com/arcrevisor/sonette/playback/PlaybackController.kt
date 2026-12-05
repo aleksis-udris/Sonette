@@ -2,7 +2,11 @@ package com.arcrevisor.sonette.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.util.Log
 import androidx.core.net.toUri
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -42,10 +46,8 @@ class PlaybackController @Inject constructor(
             val controller = controllerFuture.get()
             mediaController = controller
 
-            // 2. Sync initial state (in case music was already playing)
             _isPlaying.value = controller.isPlaying
 
-            // 3. Listen for every future play/pause/buffering change
             controller.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     _isPlaying.value = isPlaying
@@ -55,23 +57,34 @@ class PlaybackController @Inject constructor(
     }
 
     fun playSong(song: SongItem) {
-        if (song.streamUrl != null) {
-            _currentSong.value = song
+        val controller = mediaController
+        val url = song.streamUrl
 
-            val mediaItem = androidx.media3.common.MediaItem.Builder()
-                .setMediaId(song.id)
-                .setUri(song.streamUrl.toUri())
-                .build()
+        if (controller == null || song.streamUrl == null) {
+            Log.w("Sonette", "Cannot play ${song.title}: controller=$controller url=$url")
+            return
+        }
 
-            mediaController?.apply {
-                setMediaItem(mediaItem)
-                prepare()
-                play()
-            }
+        _currentSong.value = song
+
+        val mediaItem = MediaItem.Builder()
+            .setMediaId(song.id)
+            .setUri(url.toUri())
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(song.title)
+                    .setArtist(song.subtitleArtists.joinToString(", ") { it.name })
+                    .setDurationMs(song.durationMs)
+                    .build()
+            )
+            .build()
+
+        controller.apply {
+            setMediaItem(mediaItem)
+            prepare()
+            play()
         }
-        else {
-            throw (IllegalArgumentException("Stream URL is null for song: ${song.title}")) as Throwable
-        }
+
     }
 
     fun togglePlayback() {
@@ -84,6 +97,13 @@ class PlaybackController @Inject constructor(
         }
     }
 
+    fun seekToFraction(fraction: Float) {
+        val controller = mediaController ?: return
+        val duration = controller.duration
+        if (duration == C.TIME_UNSET || duration <= 0) return
+        controller.seekTo((duration * fraction.coerceIn(0f, 1f)).toLong())
+    }
+
     fun stopPlayback() {
         mediaController?.stop()
     }
@@ -92,4 +112,12 @@ class PlaybackController @Inject constructor(
         mediaController?.release()
         mediaController = null
     }
+
+    val currentProgress: Float
+        get() {
+            val controller = mediaController ?: return 0f
+            val duration = controller.duration
+            if (duration == C.TIME_UNSET || duration <= 0) return 0f
+            return (controller.currentPosition.toFloat() / duration).coerceIn(0f, 1f)
+        }
 }

@@ -125,7 +125,8 @@ fun MaterialCarouselList(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HorizontalCookieScrollableList(
-    items: List<ArtistItem>
+    items: List<ArtistItem>,
+    onArtistClick: (String) -> Unit
 ) {
     val rowState = rememberLazyListState()
     val rowSnapFlingBehavior = rememberSnapFlingBehavior(lazyListState = rowState)
@@ -150,9 +151,10 @@ fun HorizontalCookieScrollableList(
                 modifier = Modifier
                     .padding(horizontal = 4.dp, vertical = 8.dp)
                     .fillMaxSize(),
-                imageId = item.imageResId,
-                title = item.title,
-                onClick = { },
+                imageId = item.imageUri,
+                title = item.name,
+                artistId = item.id,
+                onArtistClick = onArtistClick,
                 shape = MaterialShapes.Cookie9Sided.toShape()
             )
         }

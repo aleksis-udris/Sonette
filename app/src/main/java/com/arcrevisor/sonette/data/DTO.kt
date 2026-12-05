@@ -58,17 +58,6 @@ data class AlbumSurfaceDTO (
 )
 
 @Serializable
-data class AllSongsResponseDTO(
-    @SerialName("songs") val songs: Map<String, SongSurfaceDTO>
-)
-
-
-@Serializable
-data class AllAlbumsResponseDTO(
-    @SerialName("albums") val albums: Map<String, AlbumSurfaceDTO>
-)
-
-@Serializable
 data class SongSurfaceDTO (
     @SerialName("song_id") val songId: String,
     @SerialName("title") val title: String,
@@ -121,5 +110,19 @@ data class ArtistSurfaceDTO (
     @SerialName("img_bucket") val imageBucket: String? = null,
     @SerialName("img_storage_key") val imageStorageKey: String? = null,
     @SerialName("verified_at") val verifiedAt: String? = null,
+)
 
+@Serializable
+data class ArtistsResponseDTO(
+    @SerialName("artists") val artists: Map<String, ArtistSurfaceDTO>
+)
+
+@Serializable
+data class AlbumsResponseDTO(
+    @SerialName("albums") val albums: Map<String, AlbumSurfaceDTO>
+)
+
+@Serializable
+data class SongsResponseDTO(
+    @SerialName("songs") val songs: Map<String, SongSurfaceDTO>
 )

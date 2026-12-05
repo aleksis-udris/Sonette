@@ -29,12 +29,12 @@ interface ApiService {
     // ^^
 
     @GET("/songs")
-    suspend fun allSongs(): AllSongsResponseDTO
+    suspend fun allSongs(): SongsResponseDTO
 
     @GET("/albums")
-    suspend fun allAlbums(): AllAlbumsResponseDTO
+    suspend fun allAlbums(): AlbumsResponseDTO
 
     @GET("/artists")
-    suspend fun allArtists(): List<ArtistSurfaceDTO>
+    suspend fun allArtists(): ArtistsResponseDTO
 
 }

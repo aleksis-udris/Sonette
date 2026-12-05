@@ -1,6 +1,5 @@
 package com.arcrevisor.sonette.data
 
-import androidx.annotation.DrawableRes
 import androidx.core.net.toUri
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -22,9 +21,10 @@ data class SongItem(
 )
 
 data class ArtistItem(
-    val id: Int,
-    @param:DrawableRes val imageResId: Int,
-    val title: String,
+    val id: String,
+    val name: String,
+    val imageUri: String?,
+    val verified: Boolean?
 )
 
 data class SubtitleArtist(

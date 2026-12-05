@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arcrevisor.sonette.models.ArtistViewModel
 
@@ -36,9 +37,9 @@ fun ArtistScaffold(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
+                .padding(top = 0.dp, start= innerPadding.calculateLeftPadding(layoutDirection = LayoutDirection.Ltr), end = innerPadding.calculateRightPadding(layoutDirection = LayoutDirection.Ltr), bottom = innerPadding.calculateBottomPadding())
         ) {
+
             Text("This is artist")
         }
     }

@@ -26,6 +26,6 @@ class MusicRepo @Inject constructor(
         api.allSongs().songs.values.toList()
     }
     suspend fun artists(): Result<List<ArtistSurfaceDTO>> = safeApiCall {
-        api.allArtists()
+        api.allArtists().artists.values.toList()
     }
 }

@@ -57,6 +57,7 @@ androidComponents {
             // Safely fetches the versionName fallback to "1.0" if unassigned
             val version = output.versionName.getOrElse("1.0")
 
+            @Suppress("UnstableApiUsage")
             output.outputFileName.set("${appName}_v${version}_${variantName}.apk")
         }
     }
@@ -69,6 +70,7 @@ dependencies {
     implementation(libs.androidx.compose.material.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.media3.inspector)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.navigation.compose)

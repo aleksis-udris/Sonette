@@ -25,9 +25,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arcrevisor.sonette.data.AlbumItem
+import com.arcrevisor.sonette.data.ArtistItem
 import com.arcrevisor.sonette.data.SongItem
 import com.arcrevisor.sonette.data.UiState
 import com.arcrevisor.sonette.models.HomeViewModel
+import com.arcrevisor.sonette.ui.components.HorizontalCookieScrollableList
 import com.arcrevisor.sonette.ui.components.HorizontalScrollableGrid
 import com.arcrevisor.sonette.ui.components.MaterialCarouselList
 
@@ -50,7 +52,7 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        Text(
+        /* Text(
             text = "Recently Played",
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
@@ -58,7 +60,8 @@ fun HomeScreen(
                 .align(Alignment.Start)
                 .padding(horizontal = 16.dp)
         )
-        // This is one time element at the top of the screen, it will not be repeated anywhere
+        */
+
         Grid(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
             config = {
@@ -72,7 +75,6 @@ fun HomeScreen(
 
         }
 
-        // Suggested Songs section
         Text(
             text = "Suggested Songs",
             style = MaterialTheme.typography.titleLarge,
@@ -96,7 +98,6 @@ fun HomeScreen(
                 }
             }
             is UiState.Success<List<SongItem>> -> {
-                // currentState.data is your List<SongItem>
                 HorizontalScrollableGrid(
                     items = currentState.data,
                     onItemClick = { songItem -> homeViewModel.playSong(songItem)})
@@ -116,7 +117,6 @@ fun HomeScreen(
             }
         }
 
-        // Albums section
         Text(
             text = "Check Out These Albums",
             style = MaterialTheme.typography.titleLarge,
@@ -140,7 +140,6 @@ fun HomeScreen(
                 }
             }
             is UiState.Success<List<AlbumItem>> -> {
-                // currentState.data is your List<SongItem>
                 MaterialCarouselList(
                     items = currentState.data,
                     onAlbumClick = onAlbumClick
@@ -155,6 +154,49 @@ fun HomeScreen(
                 ) {
                     Text(text = currentState.message)
                     Button(onClick = { homeViewModel.loadAlbums() }) {
+                        Text("Retry")
+                    }
+                }
+            }
+        }
+
+        Text(
+            text = "You Might Like These Artists",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .padding(top = 16.dp, bottom = 8.dp)
+                .align(Alignment.Start)
+                .padding(horizontal = 16.dp)
+        )
+
+        val artistState by homeViewModel.artistsState.collectAsStateWithLifecycle()
+
+        when (val currentState = artistState) {
+            is UiState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            is UiState.Success<List<ArtistItem>> -> {
+                HorizontalCookieScrollableList(
+                    items = currentState.data,
+                    onArtistClick = onArtistClick
+                )
+            }
+            is UiState.Error -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = currentState.message)
+                    Button(onClick = { homeViewModel.loadArtists() }) {
                         Text("Retry")
                     }
                 }

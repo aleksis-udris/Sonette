@@ -74,15 +74,15 @@ import com.arcrevisor.sonette.models.PlayerViewModel
 @Composable
 fun GridImageItem(
     modifier: Modifier,
-    imageId: Int,
+    imageId: Any?,
+    artistId: String,
     title: String,
-    onClick: () -> Unit,
+    onArtistClick: (String) -> Unit,
     shape: Shape,
 ) {
     Column (
         modifier = modifier
             .fillMaxHeight()
-            .clickable { onClick() }
             .padding(horizontal = 8.dp)
             .width(100.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,6 +99,7 @@ fun GridImageItem(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(shape = shape)
+                .clickable(onClick = { onArtistClick(artistId) })
         )
 
         Text(
@@ -358,6 +359,52 @@ fun ListItem(
                     .clip(MaterialShapes.Cookie12Sided.toShape())
             )
 
+            Column {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 6.dp, top = 8.dp, end = 6.dp, bottom = 2.dp)
+                )
+
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 2.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun PicturelessListItem(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(4.dp, 4.dp)
+            .clickable {
+                onClick()
+            }
+    ) {
+        Row {
             Column {
                 Text(
                     text = title,
