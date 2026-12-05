@@ -68,6 +68,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material.core)
+    implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.media3.datasource.okhttp)
@@ -76,6 +77,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     //noinspection UseTomlInstead
     implementation("androidx.compose.material3:material3:1.5.0")
+    implementation(libs.androidx.palette.ktx)
 
     implementation(libs.hilt.android)
     implementation(libs.ui.graphics)

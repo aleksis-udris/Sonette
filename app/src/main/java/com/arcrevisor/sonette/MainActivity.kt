@@ -7,21 +7,32 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -62,10 +73,13 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.arcrevisor.sonette.models.AlbumViewModel
+import com.arcrevisor.sonette.models.ArtistViewModel
 import com.arcrevisor.sonette.models.HomeViewModel
 import com.arcrevisor.sonette.models.PlayerViewModel
 import com.arcrevisor.sonette.ui.components.MiniPlayer
@@ -78,6 +92,8 @@ import com.arcrevisor.sonette.ui.navigation.ListeningHistoryRoute
 import com.arcrevisor.sonette.ui.navigation.RootNavigation
 import com.arcrevisor.sonette.ui.navigation.SearchTab
 import com.arcrevisor.sonette.ui.navigation.SettingsRoute
+import com.arcrevisor.sonette.ui.screens.scaffolds.AlbumScaffold
+import com.arcrevisor.sonette.ui.screens.scaffolds.ArtistScaffold
 import com.arcrevisor.sonette.ui.screens.screens.HomeScreen
 import com.arcrevisor.sonette.ui.screens.screens.LibraryScreen
 import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
@@ -87,8 +103,6 @@ import com.arcrevisor.sonette.ui.theme.SonetteTheme
 import com.arcrevisor.sonette.ui.theme.loadImageBitmapFromUrl
 import com.materialkolor.PaletteStyle
 import dagger.hilt.android.AndroidEntryPoint
-
-
 
 
 @OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
@@ -135,33 +149,191 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalGridApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun MainScaffold(
-    modifier: Modifier,
-    rootNavController: NavController,
+fun AppScaffold(
+    modifier: Modifier = Modifier,
+    rootNavController: NavController, // Keep only for full-screen routes WITHOUT MiniPlayer (e.g. Full Player, Settings)
     playerViewModel: PlayerViewModel,
     homeViewModel: HomeViewModel
 ) {
-    // Inner destination controller tracking home, search, and library states independently
-    val localTabController = rememberNavController()
-    val navBackStackEntry by localTabController.currentBackStackEntryAsState()
-    val currentTabRoute = navBackStackEntry?.destination?.route ?: HomeTab
+    // 1. Single controller for tabs + detail screens
+    val appTabController = rememberNavController()
+    val navBackStackEntry by appTabController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+    // 2. Only show the bottom NavigationBar on the 3 main tabs
+    val isMainTab = currentDestination?.hasRoute<HomeTab>() == true ||
+            currentDestination?.hasRoute<SearchTab>() == true ||
+            currentDestination?.hasRoute<LibraryTab>() == true
+
+    val systemNavBarBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+
+    // 2. Smoothly animate between 0.dp (when NavigationBar is visible)
+    // and systemNavBarBottom (when NavigationBar hides)
+    val animatedMiniPlayerBottomInset by animateDpAsState(
+        targetValue = if (isMainTab) 0.dp else systemNavBarBottom,
+        animationSpec = tween(durationMillis = 250),
+        label = "MiniPlayerBottomInset"
+    )
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .background(Color.Transparent)
+                    .fillMaxWidth()
+            ) {
+                MiniPlayer(
+                    modifier = Modifier
+                        .padding(
+                            bottom = 16.dp + animatedMiniPlayerBottomInset,
+                            start = 16.dp,
+                            end = 16.dp
+                        ),
+                    playerViewModel = playerViewModel,
+                    onMiniPlayerClick = {  },
+                )
+
+                AnimatedVisibility(
+                    visible = isMainTab,
+                    enter = slideInVertically(
+                        animationSpec = tween(durationMillis = 250),
+                        initialOffsetY = { it }
+                    ) + expandVertically(
+                        animationSpec = tween(durationMillis = 250),
+                        expandFrom = Alignment.Top
+                    ) + fadeIn(animationSpec = tween(durationMillis = 250)),
+                    exit = slideOutVertically(
+                        animationSpec = tween(durationMillis = 250),
+                        targetOffsetY = { it }
+                    ) + shrinkVertically(
+                        animationSpec = tween(durationMillis = 250),
+                        shrinkTowards = Alignment.Top
+                    ) + fadeOut(animationSpec = tween(durationMillis = 250))
+                ) {
+                    NavigationBar(modifier = Modifier.height(96.dp)) {
+                        val tabs = listOf(
+                            Triple(HomeTab, Icons.Filled.Home, Icons.Outlined.Home),
+                            Triple(SearchTab, Icons.Filled.Search, Icons.Outlined.Search),
+                            Triple(LibraryTab, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
+                        )
+
+                        tabs.forEach { (route, filledIcon, outlinedIcon) ->
+                            val isSelected = currentDestination?.hasRoute(route::class)
+                            NavigationBarItem(
+                                selected = isSelected == true,
+                                onClick = {
+                                    isSelected?.let {
+                                        if (!it) {
+                                            appTabController.navigate(route) {
+                                                popUpTo(HomeTab) { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        }
+                                    }
+                                },
+                                label = null,
+                                alwaysShowLabel = false,
+                                icon = {
+                                    Icon(
+                                        imageVector = if (isSelected == true) filledIcon else outlinedIcon,
+                                        contentDescription = "${route::class.simpleName} Icon",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    ) { outerPadding ->
+        NavHost(
+            navController = appTabController,
+            startDestination = HomeTab,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            composable<HomeTab> {
+                MainScaffold(rootNavController, appTabController) { innerPadding ->
+                    HomeScreen(
+                        innerPadding = innerPadding,
+                        modifier = Modifier,
+                        bottomContentPadding = outerPadding.calculateBottomPadding(),
+                        homeViewModel = homeViewModel,
+                        onAlbumClick = { appTabController.navigate(AlbumRoute(it)) },
+                        onArtistClick = { appTabController.navigate(ArtistRoute(it)) }
+                    )
+                }
+            }
+            composable<SearchTab> {
+                MainScaffold(rootNavController, appTabController) { innerPadding ->
+                    SearchScreen(
+                        innerPadding = innerPadding,
+                        modifier = Modifier,
+                        playerViewModel = playerViewModel,
+                        bottomContentPadding = outerPadding.calculateBottomPadding(),
+                    )
+                }
+            }
+            composable<LibraryTab> {
+                MainScaffold(rootNavController, appTabController) { innerPadding ->
+                    LibraryScreen(
+                        innerPadding = innerPadding,
+                        modifier = Modifier,
+                        playerViewModel = playerViewModel,
+                        bottomContentPadding = outerPadding.calculateBottomPadding(),
+                    )
+                }
+            }
+
+            composable<AlbumRoute> {
+                val albumViewModel: AlbumViewModel = hiltViewModel()
+                AlbumScaffold(
+                    albumViewModel = albumViewModel,
+                    bottomContentPadding = outerPadding.calculateBottomPadding(),
+                    onBack = { appTabController.popBackStack() }
+                )
+            }
+            composable<ArtistRoute> {
+                val artistViewModel: ArtistViewModel = hiltViewModel()
+                ArtistScaffold(
+                    artistViewModel = artistViewModel,
+                    bottomContentPadding = outerPadding.calculateBottomPadding(),
+                    onBack = { appTabController.popBackStack() }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScaffold(
+    rootNavController: NavController,
+    appTabController: NavController,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit
+) {
+    val navBackStackEntry by appTabController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
 
     Scaffold(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding(),
+            .background(MaterialTheme.colorScheme.background),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable{
-                            if (currentTabRoute != HomeTab) {
-                                localTabController.navigate(HomeTab) {
-                                    // Pops back to the initial dashboard state to avoid messy backstack piling
+                        modifier = Modifier.clickable {
+                            if (currentDestination?.hasRoute<HomeTab>() != true) {
+                                appTabController.navigate(HomeTab) {
                                     popUpTo(HomeTab) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
@@ -172,15 +344,17 @@ fun MainScaffold(
                         Image(
                             painter = painterResource(id = R.drawable.sonette_icon),
                             contentDescription = "App Logo",
-                            modifier = Modifier.size(32.dp).offset(y = (-1).dp)
+                            modifier = Modifier
+                                .size(32.dp)
+                                .offset(y = (-1).dp)
                         )
 
                         Spacer(modifier = Modifier.width(2.dp))
 
                         Text(
-                             text = "Sonette",
-                             fontFamily = CascadiaMonoFontFamily,
-                             fontWeight = FontWeight.Bold
+                            text = "Sonette",
+                            fontFamily = CascadiaMonoFontFamily,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },
@@ -204,6 +378,7 @@ fun MainScaffold(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
+
                     IconButton(onClick = {
                         rootNavController.navigate(SettingsRoute)
                     }) {
@@ -214,81 +389,12 @@ fun MainScaffold(
                         )
                     }
                 },
-                modifier = Modifier.height(64.dp)
+                modifier = Modifier
             )
-        },
-        bottomBar = {
-            Column(
-                modifier = modifier.background(Color.Transparent).fillMaxWidth()
-            ) {
-                MiniPlayer(
-                    modifier = modifier
-                        .padding(bottom = 16.dp, start = 16.dp, end = 16.dp) ,
-                    playerViewModel = playerViewModel,
-                    onMiniPlayerClick = { /* Implement */ },
-                )
-                NavigationBar(
-                    modifier = Modifier.height(96.dp)
-                ) {
-                    val tabs = listOf(
-                        Triple(HomeTab, Icons.Filled.Home, Icons.Outlined.Home),
-                        Triple(SearchTab, Icons.Filled.Search, Icons.Outlined.Search),
-                        Triple(LibraryTab, Icons.Filled.LibraryMusic, Icons.Outlined.LibraryMusic)
-                    )
-
-                    tabs.forEach { (route, filledIcon, outlinedIcon) ->
-                        val isSelected = currentTabRoute == route
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                if (currentTabRoute != route) {
-                                    localTabController.navigate(route) {
-                                        popUpTo(HomeTab) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            },
-                            label = null,
-                            alwaysShowLabel = false,
-                            icon = {
-                                Icon(
-                                    imageVector = if (isSelected) filledIcon else outlinedIcon,
-                                    contentDescription = "$route Icon",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        )
-                    }
-                }
-            }
         }
-    ) {
-        innerPadding ->
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            NavHost(
-                navController = localTabController,
-                startDestination = HomeTab,
-                modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
-            ) {
-                composable<HomeTab> { HomeScreen(
-                        modifier = Modifier,
-                        bottomContentPadding = innerPadding.calculateBottomPadding(),
-                        homeViewModel = homeViewModel,
-                        onAlbumClick = { albumId ->
-                            rootNavController.navigate(AlbumRoute(albumId = albumId))
-                        },
-                        onArtistClick = { artistId ->
-                            rootNavController.navigate(ArtistRoute(artistId = artistId))
-                        }
-                    )
-                }
-                composable<SearchTab> { SearchScreen(modifier = Modifier, playerViewModel = playerViewModel) }
-                composable<LibraryTab> { LibraryScreen(modifier = Modifier, playerViewModel = playerViewModel) }
-            }
-        }
+    ) { innerPadding ->
+        // Passes the TopAppBar's padding directly to HomeScreen, SearchScreen, or LibraryScreen
+        content(innerPadding)
     }
 }
 
