@@ -23,7 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -31,12 +35,14 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,11 +52,16 @@ import com.arcrevisor.sonette.data.AlbumItemDetailed
 import com.arcrevisor.sonette.data.UiState
 import com.arcrevisor.sonette.models.AlbumViewModel
 import com.arcrevisor.sonette.ui.components.PicturelessListItem
+import com.arcrevisor.sonette.ui.theme.loadImageBitmapFromUrl
+import com.arcrevisor.sonette.ui.utils.isPredominantlyWhiteSafe
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AlbumScaffold(
     modifier: Modifier = Modifier,
     albumViewModel: AlbumViewModel,
+    bottomContentPadding: Dp,
     onBack: () -> Unit
 ) {
     val albumState by albumViewModel.detailedAlbumState.collectAsStateWithLifecycle()
@@ -106,8 +117,36 @@ fun AlbumScaffold(
                         .verticalScroll(
                             state = scrollState
                         )
+                        .padding(bottom = bottomContentPadding)
                 ) {
                     Box {
+
+                        val surfaceColor = MaterialTheme.colorScheme.surface
+                        val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+                        val context = LocalContext.current
+
+                        var albumCoverBitmap by remember(currentState.data.imageUri) { mutableStateOf<ImageBitmap?>(null) }
+                        var isWhiteBackground by remember(currentState.data.imageUri) { mutableStateOf(false) }
+
+                        LaunchedEffect(currentState.data.imageUri) {
+                            val loadedBitmap = loadImageBitmapFromUrl(
+                                context = context,
+                                imageUrl = currentState.data.imageUri
+                            )
+
+                            albumCoverBitmap = loadedBitmap
+
+                            isWhiteBackground = if (loadedBitmap != null) {
+                                withContext(Dispatchers.Default) {
+                                    loadedBitmap.isPredominantlyWhiteSafe()
+                                }
+                            } else {
+                                false
+                            }
+                        }
+
+                        val textColor = if (isWhiteBackground) surfaceColor else onSurfaceColor
+
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
                                 .data(currentState.data.imageUri)
@@ -182,7 +221,7 @@ fun AlbumScaffold(
                             Text(
                                 text = currentState.data.title,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = Color.White,
+                                color = textColor,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .padding(bottom = 8.dp)
@@ -190,7 +229,7 @@ fun AlbumScaffold(
                             Text(
                                 text = currentState.data.subtitleArtists.joinToString(", ") { it.name },
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color.White,
+                                color = textColor,
                                 modifier = Modifier
                                     .padding()
                             )

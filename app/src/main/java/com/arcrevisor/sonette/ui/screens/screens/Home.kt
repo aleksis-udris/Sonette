@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import com.arcrevisor.sonette.ui.components.MaterialCarouselList
 )
 @Composable
 fun HomeScreen(
+    innerPadding: PaddingValues,
     modifier: Modifier,
     bottomContentPadding: Dp,
     homeViewModel: HomeViewModel,
@@ -47,7 +49,7 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
 
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(scrollState).padding(bottom = bottomContentPadding),
+        modifier = modifier.fillMaxWidth().padding(top = innerPadding.calculateTopPadding()).verticalScroll(scrollState).padding(bottom = bottomContentPadding),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

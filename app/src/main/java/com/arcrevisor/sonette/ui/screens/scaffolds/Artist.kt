@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arcrevisor.sonette.models.ArtistViewModel
@@ -20,6 +21,7 @@ import com.arcrevisor.sonette.models.ArtistViewModel
 fun ArtistScaffold(
     modifier: Modifier = Modifier,
     artistViewModel: ArtistViewModel,
+    bottomContentPadding: Dp,
     onBack: () -> Unit
 ) {
     Scaffold(
