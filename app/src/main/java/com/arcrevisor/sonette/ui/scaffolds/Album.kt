@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.screens.scaffolds
+package com.arcrevisor.sonette.ui.scaffolds
 
 import android.graphics.RenderEffect
 import android.graphics.Shader

@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.screens.scaffolds
+package com.arcrevisor.sonette.ui.scaffolds
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,14 +17,14 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountScreen(
+fun ListeningHistoryScreen(
     modifier: Modifier,
     onBack: () -> Unit
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Account") },
+                title = { Text("Listening History") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -39,7 +39,7 @@ fun AccountScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            Text("Your Account will go here...")
+            Text("Your Listening History will go here")
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.screens.scaffolds
+package com.arcrevisor.sonette.ui.scaffolds
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +21,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.arcrevisor.sonette.ui.components.IconTextItem
 
 @OptIn(ExperimentalMaterial3Api::class)

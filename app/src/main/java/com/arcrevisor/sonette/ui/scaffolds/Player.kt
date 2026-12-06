@@ -1,4 +1,4 @@
-package com.arcrevisor.sonette.ui.screens.scaffolds
+package com.arcrevisor.sonette.ui.scaffolds
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues

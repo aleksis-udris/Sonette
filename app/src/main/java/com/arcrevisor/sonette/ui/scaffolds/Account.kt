@@ -1,10 +1,11 @@
-package com.arcrevisor.sonette.ui.screens.scaffolds
+package com.arcrevisor.sonette.ui.scaffolds
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -12,22 +13,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.arcrevisor.sonette.models.ArtistViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArtistScaffold(
-    modifier: Modifier = Modifier,
-    artistViewModel: ArtistViewModel,
-    bottomContentPadding: Dp,
+fun AccountScreen(
+    modifier: Modifier,
     onBack: () -> Unit
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Artist") },
+                title = { Text("Account") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -39,10 +36,10 @@ fun ArtistScaffold(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(top = 0.dp, start= innerPadding.calculateLeftPadding(layoutDirection = LayoutDirection.Ltr), end = innerPadding.calculateRightPadding(layoutDirection = LayoutDirection.Ltr), bottom = innerPadding.calculateBottomPadding())
+                .padding(innerPadding)
+                .padding(16.dp)
         ) {
-
-            Text("This is artist")
+            Text("Your Account will go here...")
         }
     }
 }

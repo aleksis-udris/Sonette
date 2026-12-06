@@ -12,9 +12,9 @@ import androidx.navigation.compose.rememberNavController
 import com.arcrevisor.sonette.AppScaffold
 import com.arcrevisor.sonette.models.HomeViewModel
 import com.arcrevisor.sonette.models.PlayerViewModel
-import com.arcrevisor.sonette.ui.screens.scaffolds.AccountScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.ListeningHistoryScreen
-import com.arcrevisor.sonette.ui.screens.scaffolds.SettingsScreen
+import com.arcrevisor.sonette.ui.scaffolds.AccountScreen
+import com.arcrevisor.sonette.ui.scaffolds.ListeningHistoryScreen
+import com.arcrevisor.sonette.ui.scaffolds.SettingsScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

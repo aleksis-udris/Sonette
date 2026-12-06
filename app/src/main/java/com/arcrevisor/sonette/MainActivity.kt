@@ -92,11 +92,11 @@ import com.arcrevisor.sonette.ui.navigation.ListeningHistoryRoute
 import com.arcrevisor.sonette.ui.navigation.RootNavigation
 import com.arcrevisor.sonette.ui.navigation.SearchTab
 import com.arcrevisor.sonette.ui.navigation.SettingsRoute
-import com.arcrevisor.sonette.ui.screens.scaffolds.AlbumScaffold
-import com.arcrevisor.sonette.ui.screens.scaffolds.ArtistScaffold
-import com.arcrevisor.sonette.ui.screens.screens.HomeScreen
-import com.arcrevisor.sonette.ui.screens.screens.LibraryScreen
-import com.arcrevisor.sonette.ui.screens.screens.SearchScreen
+import com.arcrevisor.sonette.ui.scaffolds.AlbumScaffold
+import com.arcrevisor.sonette.ui.scaffolds.ArtistScaffold
+import com.arcrevisor.sonette.ui.screens.HomeScreen
+import com.arcrevisor.sonette.ui.screens.LibraryScreen
+import com.arcrevisor.sonette.ui.screens.SearchScreen
 import com.arcrevisor.sonette.ui.theme.AppTypography
 import com.arcrevisor.sonette.ui.theme.CascadiaMonoFontFamily
 import com.arcrevisor.sonette.ui.theme.SonetteTheme
