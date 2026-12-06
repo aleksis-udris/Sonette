@@ -19,7 +19,7 @@ To set up Android Studio, follow [The official installation guide](https://devel
 To set up the project, follow these steps:
 
 1. Clone the repository to your local machine using the following command:
-   ```
+   ```shell
    git clone
    ```
    Or via Android Studio by selecting "Get from Version Control" and entering the repository URL.
@@ -33,3 +33,27 @@ To set up the project, follow these steps:
    - There may be JDK mismatches or SDK problems also. Make sure to follow up with these errors and resolve them.
 4. Run the application.
    - If you do not have an Android device, Android Studio provides an emulator that you can use to run the application.
+   - You can also build the release build (non-debug version) of Sonette with  the following command:
+   ```shell
+      .\gradlew build assembleRelease
+   ```
+
+# Project Directories
+
+The main app directory can be found here:
+
+```
+   .\Sonette\app\src\main\java
+```
+
+The application test directory can be found here:
+
+```
+   .\Sonette\app\src\test
+```
+
+After running the release build command the resulting `.apk` file can be found here:
+
+```dir
+   .\Sonette\app\build\outputs\apk\release
+```
