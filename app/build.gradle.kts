@@ -15,7 +15,14 @@ android {
         }
     }
 
-
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.jvmArgs("-XX:+EnableDynamicAgentLoading")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.arcrevisor.sonette"
@@ -113,6 +120,11 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.ui.graphics)
     testImplementation(libs.junit)
+
+    testImplementation("io.mockk:mockk:1.14.13")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
